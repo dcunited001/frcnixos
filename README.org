@@ -228,6 +228,7 @@ Host theiadeploy
         imports = [
           ./nix/machines/theia/boot-upstream.nix
           ./nix/machines/theia/configuration.nix
+          ./nix/machines/theia/fargs.nix
         ];
       };
     };
@@ -483,6 +484,27 @@ in
   hardware.enableRedistributableFirmware = true;
 
   # TODO: how to specify u-boot here
+}
+#+end_src
+
+
+**** Debugging
+
+#+begin_src nix :tangle nix/machines/theia/fargs.nix :mkdirp yes 
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
+{
+  boot.kernelParams = lib.mkForce (
+    lib.subtractLists [
+      "console=ttyS0,115200n8"
+      "console=ttyAMA0,115200n8"
+      "console=tty0"
+    ] config.boot.kernelParams
+  );
 }
 #+end_src
 
