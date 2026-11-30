@@ -100,6 +100,7 @@
         "IdentitiesOnly=yes"
       ];
       install.copyHostKeys = true;
+      # hardware.facter = ".machines/theia/facter.armbian-7.3.6.json";
       nixos = {
         imports = [
           ./nix/machines/theia/boot-upstream.nix
