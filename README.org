@@ -271,6 +271,7 @@ Needs to install as root in order for =kexec= to work
   pkgs,
   lib,
   inputs,
+  config,
   ...
 }:
 {
@@ -338,7 +339,10 @@ in
   # pass into devenv.nix instead?
   #
   # imports = [ "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix" ];
-  imports = [ "${modulesPath}/installer/sd-card/sd-image-aarch64.nix" ];
+  imports = [
+    "${modulesPath}/installer/sd-card/sd-image-aarch64.nix"
+  ];
+
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
@@ -352,9 +356,9 @@ in
       generic-extlinux-compatible.enable = lib.mkForce true;
     };
 
-    # supportedFilesystems = {
-    #   zfs = lib.mkForce false;
-    # };
+    supportedFilesystems = {
+      zfs = lib.mkForce false;
+    };
     initrd.availableKernelModules = [
       "mmc_block"
       "nvme"
@@ -782,17 +786,16 @@ in
 Nix
 
 #+begin_src nix :tangle nix/machines/nix.nix :mkdirp yes
-{ pkgs,...  }:
+{ pkgs, lib, ...  }:
 {
-  nix.settings = {
-    allowed-users = [ "dc" ];
-    trusted-users = [ "dc" ];
-  };
 
-  nixpkgs.config = {
-    allowBroken = true;
-    allowUnfree = true;
-  };
+  # - Your system configures nixpkgs with an externally created instance.
+  # `nixpkgs.config` options should be passed when creating the instance instead.
+  #
+  # nixpkgs.config = {
+  #   allowBroken = true;
+  #   allowUnfree = true;
+  # };
 
   # nix-store --gc --print-roots
   nix.gc = {
@@ -1180,7 +1183,28 @@ digraph G {
 #+RESULTS:
 [[file:img/sd-image.png]]
 
-*** U-Boot
+** U-Boot
+
+*** Which file to =dd=
+
+See orangepi package here [[https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/misc/uboot/default.nix#L545-L558][pkgs/misc/uboot/default.nix#L545-L558]]
+
+#+begin_src shell
+# from orangepi
+nix  --extra-experimental-features 'nix-command flakes' shell nixpkgs#ubootOrangePi5Plus
+ls -al /nix/store/4x72py8n7lhplm3ylqxm1h2shky5biln-uboot-orangepi-5-plus-rk3588_defconfig-2026.10
+#+end_src
+
+There's some difference between the =spi= bin (which i would love to not fuck up
+too badly)
+
+| idbloader.img                    |  219136 |
+| u-boot.itb                       | 1218560 |
+| u-boot-rockchip.bin              | 9574400 |
+| u-boot-rockchip-spi.bin          | 1611776 |
+| nix-support/hydra-build-products |     501 |
+
+*** Console
 
 I accidentally set ~rootfstype=ext4~ instead of ~btrfs~.
 
@@ -1192,3 +1216,91 @@ printenv bootargs bootcmd
 setenv bootargs ${bootargs} rootfstype=btrfs
 boot
 #+end_src
+*** Devicetree handoff
+
+I'm definitely booting from SPI flash now, but:
+
++ The u-boot from Armbian's vendor image may not call =boot= to expect the kernel
+  to supply a different DTS
++ There could still be a few issues with compatibility between the two though
+
+Gemini is giving me conflicting bits information, but it's still useful
+
+*** Out of disk
+
+ugh... I'm out of disk on =/boot= and can't simply delete generations
+
++ one of the older =6.1 vendor= generations must remain or i may not reach a
+  running system
+  - if =/boot= moves, it could break boot.
+  - disko needs a free space entry to avoid writing to blocks (afaik)
+  - the combined device tree directories are taking up =150MB= for each kernel
++ idk why i thought =512MB= was sufficient (i knew it was a mistake), but now the
+  partitions are contiguous and difficult to resize without removing the disk.
+
+#+begin_src shell
+nixos-rebuild list-generations
+nix-env -p /nix/var/nix/profiles/system --delete-generations 2 4 5 6
+#+end_src
+
+*** TTY Configuration
+
+After splitting out my config into =vendor= and =upstream= and using
+=sd-image-aarch64=, something in nixos caused these extra kernel params to be
+injected
+
++ console=ttyS0,115200n8
++ console=ttyAMA0,115200n8
++ console=tty0
+
+#+begin_example
+[    0.561170] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.564739] feb50000.serial: ttyS2 MMIO32:0x00000000feb50000 (irq = 31, base_baud = 1500000) is a 16550A
+[    0.566389] febc0000.serial: ttyS0 MMIO32:0x00000000febc0000 (irq = 32, base_baud = 1500000) is a 16550A
+[    0.567448] printk: console [ttyS0] enabled
+[    1.089764] Freeing initrd memory: 28352K
+[    1.097459] msm_serial: driver initialized
+#+end_example
+
+It's still likely failing for some other reason.
+
+I got these from the UART logs, but it's easier to grab them by running this in
+=devenv repl=
+
+#+begin_src nix
+foo = devenv.config.machines.myhost._nixosEval
+foo.config.boot.kernelParams
+#+end_src
+
+*** Debugging stage1/stage2
+
+From nixpkgs [[https://github.com/NixOS/nixpkgs/blob/658515812992f5867f211dc132b3ad154d26d5ac/nixos/modules/profiles/headless.nix#L13][nixos/modules/profiles/headless.nix#L13]]:
+
+#+begin_example nix
+{... }: {
+  boot.kernelParams = [
+    # reboot N seconds after fail
+    "panic=1"
+
+    # report the error and fail
+    "boot.panic_on_fail"
+    "vga=0x317"
+    "nomodeset"
+  ];
+}
+#+end_example
+
+Instead:
+
+#+begin_example nix
+{ ... }: {
+  boot.kernelParams = [
+    # Prints each shell command (set -x) as stage 1 and stage 2 run,
+    "boot.trace"
+
+    # drops you into an interactive shell in stage 1 if something fails
+    # so you can inspect devices, mounts, and logs.
+    "boot.shell_on_fail" # this is default, but isn't in my params
+  ];
+}
+#+end_example

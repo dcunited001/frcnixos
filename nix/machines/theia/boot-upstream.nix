@@ -7,7 +7,10 @@ in
   # pass into devenv.nix instead?
   #
   # imports = [ "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix" ];
-  imports = [ "${modulesPath}/installer/sd-card/sd-image-aarch64.nix" ];
+  imports = [
+    "${modulesPath}/installer/sd-card/sd-image-aarch64.nix"
+  ];
+
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
@@ -21,9 +24,9 @@ in
       generic-extlinux-compatible.enable = lib.mkForce true;
     };
 
-    # supportedFilesystems = {
-    #   zfs = lib.mkForce false;
-    # };
+    supportedFilesystems = {
+      zfs = lib.mkForce false;
+    };
     initrd.availableKernelModules = [
       "mmc_block"
       "nvme"

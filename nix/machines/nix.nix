@@ -1,15 +1,14 @@
 # [[file:../../README.org::*Nix][Nix:1]]
-{ pkgs,...  }:
+{ pkgs, lib, ...  }:
 {
-  nix.settings = {
-    allowed-users = [ "dc" ];
-    trusted-users = [ "dc" ];
-  };
 
-  nixpkgs.config = {
-    allowBroken = true;
-    allowUnfree = true;
-  };
+  # - Your system configures nixpkgs with an externally created instance.
+  # `nixpkgs.config` options should be passed when creating the instance instead.
+  #
+  # nixpkgs.config = {
+  #   allowBroken = true;
+  #   allowUnfree = true;
+  # };
 
   # nix-store --gc --print-roots
   nix.gc = {
