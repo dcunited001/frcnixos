@@ -43,9 +43,9 @@
       "cgroup_enable=memory"
       "swapaccount=1"
 
-      # these don't always work (there's some deep hardware failure)
-      "boot.trace"
-      "boot.shell_on_fail"
+      # # these don't always work
+      # "boot.trace"
+      # "boot.shell_on_fail"
   ];
 
   system.stateVersion = "26.11";

@@ -35,7 +35,9 @@ in
       "ahci_dwc"
       "phy_rockchip_naneng_combphy"
     ];
-
+    initrd.kernelModules = [
+      "dm_mod"
+    ];
     kernelModules = [
       # "brcmfmac"
       # "brcmutil"
