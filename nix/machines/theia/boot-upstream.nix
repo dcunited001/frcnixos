@@ -8,7 +8,9 @@ in
   #
   # imports = [ "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix" ];
   imports = [
-    "${modulesPath}/installer/sd-card/sd-image-aarch64.nix"
+    "${modulesPath}/installer/sd-card/sd-image.nix"
+    # "${modulesPath}/installer/sd-card/sd-image-aarch64.nix" # wrong kernel args
+    # ./options.nix
   ];
 
   boot = {
@@ -33,22 +35,23 @@ in
       "ahci_dwc"
       "phy_rockchip_naneng_combphy"
     ];
+
+    kernelModules = [
+      # "brcmfmac"
+      # "brcmutil"
+      # "btbcm"
+      "bluetooth"
+      "hci_uart"
+      "btusb"
+    ];
   };
 
   hardware = {
     enableRedistributableFirmware = true;
     deviceTree.enable = true;
     deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
+    enableAllHardware = lib.mkForce false;
   };
-
-  # kernelModules = [
-  #   "brcmfmac"
-  #   "brcmutil"
-  #   "bluetooth"
-  #   "hci_uart"
-  #   "btbcm"
-  #   "btusb"
-  # ];
 
   # For a better understanding of how this needs to be set up...
   # See https://github.com/phaitonican/orangepi5b-flake/blob/902083cbdb16eb04077ac450748811fd68b81999/hosts/orangepi5b/common.nix#L214
@@ -59,6 +62,7 @@ in
     # /dev/disk/by-label/${firmwarePartitionName}
     firmwarePartitionName = "BOOT"; # need to ensure this matches (unless boot from SPI...)
     firmwarePartitionOffset = 32; # needed to fit idbloader.img & u-boot.itb
+    firmwareSize = 16; # the FAT partition is unused by this board
 
     # I'm booting from the u-boot on SPI flash anyways
     populateFirmwareCommands = "";
