@@ -372,8 +372,8 @@ in
     initrd.availableKernelModules = [
       "mmc_block"
       "nvme"
-      "ahci_dwc"
-      "phy_rockchip_naneng_combphy"
+      # "ahci_dwc"
+      # "phy_rockchip_naneng_combphy"
     ];
     initrd.kernelModules = [
       "dm_mod"
@@ -444,8 +444,6 @@ Required for boot from eMMC or NVMe:
     # will this blowup? or help?
     enableAllHardware = lib.mkForce false;
   };
-
-  powerManagement.cpuFreqGovernor = "schedutil";
 
   networking.networkmanager.wifi.powersave = false; #?
 }
@@ -1004,7 +1002,7 @@ Serial
     socat
 
     pass
-    # age
+    age
     # age-plugin-yubikey
     # age-plugin-tpm
     # agenix-cli

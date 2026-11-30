@@ -29,11 +29,12 @@ in
     supportedFilesystems = {
       zfs = lib.mkForce false;
     };
+    initrd.includeDefaultModules = false;
     initrd.availableKernelModules = [
       "mmc_block"
       "nvme"
-      "ahci_dwc"
-      "phy_rockchip_naneng_combphy"
+      # "ahci_dwc"
+      # "phy_rockchip_naneng_combphy"
     ];
     initrd.kernelModules = [
       "dm_mod"
