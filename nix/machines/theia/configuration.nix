@@ -7,17 +7,17 @@
 }:
 {
   imports = [
-    ./nix/machines/serial.nix
-    ./nix/machines/ssh.nix
-    ./nix/machines/tools.nix
+    ../nix.nix
+    ../serial.nix
+    ../ssh.nix
+    ../tools.nix
 
-    ./nix/machines/theia/kernel.nix
-    ./nix/machines/theia/disko.nix
-    ./nix/machines/theia/net.nix
-    ./nix/machines/theia/ssh.nix
-    ./nix/machines/theia/term.nix
-    ./nix/machines/users/dc.nix
-    ./nix/machines/users/users.nix
+    ./disko.nix
+    ./net.nix
+    ./ssh.nix
+    ./term.nix
+    ../users/dc.nix
+    # ./users.nix
   ];
 
   networking.hostName = "theia";
@@ -41,7 +41,7 @@
       "cgroup_memory=1"
       "cgroup_enable=memory"
       "swapaccount=1"
-  ]
+  ];
 
   system.stateVersion = "26.11";
 }

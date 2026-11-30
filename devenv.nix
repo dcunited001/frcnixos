@@ -83,11 +83,6 @@
           ./nix/machines/theia/boot-vendor.nix
           ./nix/machines/theia/configuration.nix
         ];
-        services.openssh.enable = true;
-        users.users.root.openssh.authorizedKeys.keyFiles = [
-          ./nix/machines/deploy.ed25519.pub
-          ./nix/machines/install.ed25519.pub
-        ];
       };
     };
 

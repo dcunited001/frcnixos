@@ -68,7 +68,7 @@ in
     # The upstream-built `u-boot-rockchip.bin` combines the idbloader and the
     # U-Boot FIT; it is written at sector 64 (32 KiB / 0x40).
     postBuildCommands = ''
-      dd if=${u-boot} of=$img bs=512 seek=64 conv=notrunc,fsync status=none
+      dd if=${uboot}/u-boot-rockchip.bin of=$img bs=512 seek=64 conv=notrunc,fsync status=none
     '';
   };
 

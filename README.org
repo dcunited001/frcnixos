@@ -207,11 +207,6 @@ Host theiadeploy
           ./nix/machines/theia/boot-vendor.nix
           ./nix/machines/theia/configuration.nix
         ];
-        services.openssh.enable = true;
-        users.users.root.openssh.authorizedKeys.keyFiles = [
-          ./nix/machines/deploy.ed25519.pub
-          ./nix/machines/install.ed25519.pub
-        ];
       };
     };
 
@@ -280,17 +275,17 @@ Needs to install as root in order for =kexec= to work
 }:
 {
   imports = [
-    ./nix/machines/serial.nix
-    ./nix/machines/ssh.nix
-    ./nix/machines/tools.nix
+    ../nix.nix
+    ../serial.nix
+    ../ssh.nix
+    ../tools.nix
 
-    ./nix/machines/theia/kernel.nix
-    ./nix/machines/theia/disko.nix
-    ./nix/machines/theia/net.nix
-    ./nix/machines/theia/ssh.nix
-    ./nix/machines/theia/term.nix
-    ./nix/machines/users/dc.nix
-    ./nix/machines/users/users.nix
+    ./disko.nix
+    ./net.nix
+    ./ssh.nix
+    ./term.nix
+    ../users/dc.nix
+    # ./users.nix
   ];
 
   networking.hostName = "theia";
@@ -314,7 +309,7 @@ Needs to install as root in order for =kexec= to work
       "cgroup_memory=1"
       "cgroup_enable=memory"
       "swapaccount=1"
-  ]
+  ];
 
   system.stateVersion = "26.11";
 }
@@ -404,7 +399,7 @@ in
     # The upstream-built `u-boot-rockchip.bin` combines the idbloader and the
     # U-Boot FIT; it is written at sector 64 (32 KiB / 0x40).
     postBuildCommands = ''
-      dd if=${u-boot} of=$img bs=512 seek=64 conv=notrunc,fsync status=none
+      dd if=${uboot}/u-boot-rockchip.bin of=$img bs=512 seek=64 conv=notrunc,fsync status=none
     '';
   };
 
@@ -421,7 +416,7 @@ Required for boot from eMMC or NVMe:
 #+begin_src nix
 {... }: {
   hardware = {
-    
+
     firmware = [ "?" ]; # need intel ax210
     wirelessRegulatoryDatabase = true;
     bluetooth.enable = true;
@@ -429,9 +424,9 @@ Required for boot from eMMC or NVMe:
     # will this blowup? or help?
     enableAllHardware = lib.mkForce false;
   };
-  
+
   powerManagement.cpuFreqGovernor = "schedutil";
-  
+
   networking.networkmanager.wifi.powersave = false; #?
 }
 #+end_src
@@ -566,8 +561,8 @@ OpenSSH
 
   services.openssh.enable = true;
   users.users.root.openssh.authorizedKeys.keyFiles = [
-    ./nix/machines/deploy.ed25519.pub
-    ./nix/machines/install.ed25519.pub
+    ../deploy.ed25519.pub
+    ../install.ed25519.pub
   ];
 }
 #+end_src
@@ -843,8 +838,7 @@ Nix
       "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
     ];
   };
-
-};
+}
 #+end_src
 *** Serial
 
