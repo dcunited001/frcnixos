@@ -53,6 +53,8 @@ in
     enableAllHardware = lib.mkForce false;
   };
 
+  powerManagement.cpuFreqGovernor = "schedutil";
+
   # For a better understanding of how this needs to be set up...
   # See https://github.com/phaitonican/orangepi5b-flake/blob/902083cbdb16eb04077ac450748811fd68b81999/hosts/orangepi5b/common.nix#L214
   sdImage = {
