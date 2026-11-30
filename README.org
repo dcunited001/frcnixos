@@ -182,7 +182,7 @@ Host theiadeploy
   # git-hooks.settings.rust.cargoManifestPath = "./Cargo.toml";
 
   machines = {
-    theia = let
+    theia-vendor = let
       targetSystem = "aarch64-linux";
       pkgsKernel = import inputs.nixpkgs { system = targetSystem; };
     in {
@@ -197,45 +197,15 @@ Host theiadeploy
         "IdentitiesOnly=yes"
       ];
       install.copyHostKeys = true;
-
-      # TODO gen pubkey via just (not secretspec), move to nix/machines/theia
-      # TODO this should really not go here
-      # install.extraFiles."/root/.ssh/authorized_keys".source = "nix/machines/deploy.ed25519.pub";
-
-      # install.extraFiles."/root/.ssh/authorized_keys" = {
-      #   source = "nix/machines/deploy.ed25519.pub";
-      #   mode = "0644";
-      #   owner = "0:0";
-      # };
-
-      # install.secrets = {
-      #   "/var/lib/sops-nix/key.123.txt" = {
-      #     secret = "FOOBAR_AGE_KEY";
-      #     owner = "0:0";
-      #     mode = "0600";
-      #   }
-      # }
-
       nixos = {
-        # _module.args.rk3588 = { # (vendor)
-        #   inherit (inputs) nixpkgs;
-        #   inherit pkgsKernel;
-        # };
+        _module.args.rk3588 = { # (vendor)
+          inherit (inputs) nixpkgs;
+          inherit pkgsKernel;
+        };
         imports = [
-          # inputs.nixos-rk3588.nixosModules.boards.orangepi5plus.core # (vendor)
-          ./nix/machines/serial.nix
-          ./nix/machines/ssh.nix
-          ./nix/machines/tools.nix
-
-          ./nix/machines/theia/kernel.nix
-          ./nix/machines/theia/boot.nix
-          # ./nix/machines/theia/boot-vendor.nix # (vendor)
-          ./nix/machines/theia/disko.nix
-          ./nix/machines/theia/net.nix
-          ./nix/machines/theia/ssh.nix
-          ./nix/machines/theia/term.nix
-          ./nix/machines/users/dc.nix
-          ./nix/machines/users/users.nix
+          inputs.nixos-rk3588.nixosModules.boards.orangepi5plus.core # (vendor)
+          ./nix/machines/theia/boot-vendor.nix
+          ./nix/machines/theia/configuration.nix
         ];
         services.openssh.enable = true;
         users.users.root.openssh.authorizedKeys.keyFiles = [
@@ -244,9 +214,53 @@ Host theiadeploy
         ];
       };
     };
+
+    theia-upstream = let
+      targetSystem = "aarch64-linux";
+    in {
+      system = targetSystem;
+
+      # target.host = "root@theiainstall";
+      target.host = "root@theiadeploy";
+      target.sshOpts = [
+        "-F"
+        ".ssh/config"
+        "-o"
+        "IdentitiesOnly=yes"
+      ];
+      install.copyHostKeys = true;
+      nixos = {
+        imports = [
+          ./nix/machines/theia/boot-upstream.nix
+          ./nix/machines/theia/configuration.nix
+        ];
+      };
+    };
   };
 }
 #+end_src
+
+TODO
+
+#+begin_example nix
+# TODO gen pubkey via just (not secretspec), move to nix/machines/theia
+# TODO this should really not go here
+# install.extraFiles."/root/.ssh/authorized_keys".source = "nix/machines/deploy.ed25519.pub";
+
+# install.extraFiles."/root/.ssh/authorized_keys" = {
+#   source = "nix/machines/deploy.ed25519.pub";
+#   mode = "0644";
+#   owner = "0:0";
+# };
+
+# install.secrets = {
+#   "/var/lib/sops-nix/key.123.txt" = {
+#     secret = "FOOBAR_AGE_KEY";
+#     owner = "0:0";
+#     mode = "0600";
+#   }
+# }
+#+end_example
 
 
 * Machines
@@ -254,6 +268,8 @@ Host theiadeploy
 ** OrangePi
 
 Needs to install as root in order for =kexec= to work
+
+*** Vendor vs Upstream
 
 #+begin_src nix :tangle nix/machines/theia/configuration.nix :mkdirp yes
 {
@@ -263,12 +279,43 @@ Needs to install as root in order for =kexec= to work
   ...
 }:
 {
+  imports = [
+    ./nix/machines/serial.nix
+    ./nix/machines/ssh.nix
+    ./nix/machines/tools.nix
+
+    ./nix/machines/theia/kernel.nix
+    ./nix/machines/theia/disko.nix
+    ./nix/machines/theia/net.nix
+    ./nix/machines/theia/ssh.nix
+    ./nix/machines/theia/term.nix
+    ./nix/machines/users/dc.nix
+    ./nix/machines/users/users.nix
+  ];
+
   networking.hostName = "theia";
   time.timeZone = "America/New_York";
   i18n.defaultLocale = "en_US.UTF-8";
   hardware.enableRedistributableFirmware = true;
 
   services.speechd.enable = false; # too many deps
+
+  # common kernel params
+  boot.kernelParams = [
+      "rootwait"
+
+      # TODO: got a warning for "earlycon"
+      "earlycon" # enable early console, so we can see the boot messages via serial port / HDMI
+      "consoleblank=0" # disable console blanking(screen saver)
+      "console=ttyS2,1500000" # serial port
+      "console=tty1" # HDMI
+
+      # from vendor sdImage in nixos-rk3588.nix
+      "cgroup_enable=cpuset"
+      "cgroup_memory=1"
+      "cgroup_enable=memory"
+      "swapaccount=1"
+  ]
 }
 #+end_src
 
@@ -286,16 +333,16 @@ still boot.
 See [[https://github.com/0x0013/nixos-rk3588/blob/rkr7.2-pr-integration/examples/upstream-opi/sdcard.nix#L13][examples/upstream-opi/sdcard.nix#L13]] which assumes the interface from
 nixpkgs [[https://github.com/NixOS/nixpkgs/blob/658515812992f5867f211dc132b3ad154d26d5ac/nixos/modules/installer/sd-card/sd-image.nix#L37][nixos/modules/installer/sd-card/sd-image.nix#L37]].
 
-#+begin_src nix :tangle nix/machines/theia/boot.nix :mkdirp yes
+#+begin_src nix :tangle nix/machines/theia/boot-upstream.nix :mkdirp yes
 { lib, config, pkgs, inputs, modulesPath, ... }: let
   rootPartitionUUID = "12345678-0ae0-484d-9d54-1234567890ab";
   uboot = pkgs.ubootOrangePi5Plus;
 in
 {
-
   # pass into devenv.nix instead?
   imports = [ "${modulesPath}/installer/sd-card/sd-image.nix" ];
   boot = {
+    kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
       "root=UUID=${rootPartitionUUID}"
       "rootfstype=btrfs"
@@ -305,6 +352,10 @@ in
     loader = {
       grub.enable = lib.mkForce false;
       generic-extlinux-compatible.enable = lib.mkForce true;
+    };
+
+    supportedFilesystems = {
+      zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
     };
   };
 
@@ -319,7 +370,7 @@ in
   #   │
   #   ├── 32MB gap: contains u-boot code at correct offsets (where board expects it)
   #   ├── 1MB RPi-specific "firmware" partition (unused; mounts to /boot/firmware)
-  #   └── / 
+  #   └── /
   #       ├── /boot/extlinux: how u-boot finds the kernel to boot
   #       └── /boot/nixos: all installed kernels, referenced by extlinux
 
@@ -347,57 +398,37 @@ in
 }
 #+end_src
 
-Upstream Kernel
-
-#+begin_src nix :tangle nix/machines/theia/kernel.nix :mkdirp yes
-{ lib, pkgs, ... }: {
-
-  boot = {
-    kernelPackages = pkgs.linuxPackages_latest;
-    supportedFilesystems = {
-      zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
-    };
-
-    kernelParams = lib.mkBefore [
-      "rootwait"
-
-      # TODO: got a warning for this arg
-      "earlycon" # enable early console, so we can see the boot messages via serial port / HDMI
-      "consoleblank=0" # disable console blanking(screen saver)
-      "console=ttyS2,1500000" # serial port
-      "console=tty1" # HDMI
-
-      # from vendor sdImage in nixos-rk3588.nix
-      "cgroup_enable=cpuset"
-      "cgroup_memory=1"
-      "cgroup_enable=memory"
-      "swapaccount=1"
-    ];
-  };
-}
-#+end_src
-
-Disko
-
 **** Vendor
 
 #+begin_src nix :tangle nix/machines/theia/boot-vendor.nix :mkdirp yes
-{ lib, config, pkgs, ... }: let
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}:
+let
   rootPartitionUUID = "12345678-0ae0-484d-9d54-1234567890ab";
 in
 {
   boot = {
+    loader = {
+      grub.enable = lib.mkForce false;
+      generic-extlinux-compatible.enable = lib.mkForce true;
+    };
+
     kernelParams = [
       "root=UUID=${rootPartitionUUID}"
       "rootfstype=btrfs"
     ];
     consoleLogLevel = 7;
 
-    loader = {
-      grub.enable = lib.mkForce false;
-      generic-extlinux-compatible.enable = lib.mkForce true;
+    supportedFilesystems = {
+      zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
     };
   };
+
+  hardware.enableRedistributableFirmware = true;
 
   # TODO: how to specify u-boot here
 }
@@ -478,6 +509,12 @@ OpenSSH
       type = "mldsa44-ed25519";
       path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
     }
+  ];
+
+  services.openssh.enable = true;
+  users.users.root.openssh.authorizedKeys.keyFiles = [
+    ./nix/machines/deploy.ed25519.pub
+    ./nix/machines/install.ed25519.pub
   ];
 }
 #+end_src
@@ -853,7 +890,7 @@ Serial
 
     mtdutils
     i2c-tools
-    
+
     # no gui yet
     # emacs
     # neovim
@@ -911,11 +948,12 @@ Serial
 
 * Issues
 
-** Kexec
+** Devenv
+*** Kexec
 
-*** On Nixos
+**** On Nixos
 
-**** DHCP Issues
+***** DHCP Issues
 
 I thought this would be simpler to start from NixOS instead of armbian, but the
 first =kexec= failed.
@@ -951,23 +989,23 @@ scp -F .ssh/config theiainstall:/root/facter.json .machines/theia/facter.manual.
 At this point, a second attempt for =devenv machines install theia= resumed... at
 which point it picked up the original ip address.
 
-**** Remote Builders
+***** Remote Builders
 
 The local workstation needs =boot.binfmt.emulatedSystems = [ "aarch64-linux" ];=
 in order to build for =devenv machine install $remote_arm_host=. This requires a
 restart IIRC (like the appimage thing).
 
-***** TODO fix remote build
+****** TODO fix remote build
 
-** SSH
+*** SSH
 
-*** Organizing Config/Keys
+**** Organizing Config/Keys
 
 + I think the =sops-nix= approach to managing host keys helps reduce some of the
   sprawl of keys/configs
-+ I wanted to lightly try
++ I wanted to lightly try ...
 
-** nixos-rk3588
+*** nixos-rk3588
 
 Ran into some problems getting the flake to work.
 
@@ -983,7 +1021,7 @@ specialArgs.rk3588 = {
 + It required passing specialArgs, otherwise the =nixpkgs= reference evaluating in
   the flake input didn't permit =nixpkgs.lib.nixosSystem= (only exposed at the
   top-level nixpkgs reference)
-  
+
 #+begin_example nix
     # quick = let rk3588 = import inputs.nixos-rk3588 {  }; # won't evaluate (can't find file)
     # foo = "bar"; # rk3588.nixosConfigurations;
@@ -1010,7 +1048,7 @@ facilitates iterating on multiple inputs.
 + Now that it's successfully connected to the =kexec=, it's started evaluating the
   nix config and thus, it has the =facter.json=
 
-*** Configure boot
+**** Configure boot
 
 Boot loader is somewhat handled by [[https://github.com/0x0013/nixos-rk3588/blob/rkr7.2-pr-integration/modules/sd-image/orangepi5plus.nix#L13][nixos-rk3588 sd-image/orangepi5plus.nix]]
 
@@ -1033,11 +1071,68 @@ Boot loader is somewhat handled by [[https://github.com/0x0013/nixos-rk3588/blob
 When using disko, you won't really know the UUID of the root partition before it
 starts though.
 
-** Booting
+** Kernel
+*** Vendor
 
+The kernel build takes 6 hours using =boot.binfmt
 
-I accidentally set ~rootfstype=ext4~ instead of ~btrfs~. The kernel build took 6
-hours.
+*** Upstream
+**** Loading =sd-image.nix= module
+
+This didn't work from =devenv.nix=
+
+#+begin_example nix
+{...}: # in machines.theia-upstream
+  specialArgs = { inherit inputs; };
+  modules = [
+    "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix" # can't reference
+  ];
+}
+#+end_example
+
+**** Which =sd-image.nix= module?
+
++ nixpkgs installers are set up differently from images intended to run
++ various =nixos-rk3588= images get set up differently
+
+#+begin_src dot :file img/sd-image.png :mkdirp yes
+digraph G {
+    sd_image_base[label="../../profiles/\nbase.nix"]
+    sd_image_installation_device[label="../../profiles/\ninstallation-device.nix"]
+    sd_image[label="sd-image.nix"]
+    sd_image_aarch64[label="... sd-image-\naarch64.nix"]
+    sd_image_aarch64_installer[label="... sd-image-\naarch64-\ninstaller.nix"]
+    sd_image_aarch64_new_kernel[label="... sd-image-\naarch64-\nnew-kernel.nix"]
+    sd_image_aarch64_new_kernel_installer[label="... sd-image-\naarch64-\nnew-kernel-\ninstaller.nix"]
+    // sd_image_base[label="../profiles/base.nix"]
+
+    sd_image_aarch64_new_kernel_installer -> sd_image_aarch64_new_kernel -> sd_image_aarch64
+    sd_image_aarch64_installer -> sd_image_aarch64 -> { sd_image, sd_image_installation_device }
+    sd_image -> sd_image_base
+
+    flake_sd_image_rock_5a[label="nixos-rk3588-2/\nmodules/\nsd-image/\nsd-image-rock-5a.nix"]
+    flake_rock_5a[label="nixos-rk3588-2/\nmodules/\nsd-image/\nrock-5a.nix"]
+    nixpkgs_all_hardware[label="${modulesPath}\n/profiles/all-hardware.nix"]
+    nixpkgs_make_ext4_fs[label="${modulesPath}/\n../lib/make-ext4-fs.nix"]
+    flake_nixpkgs_sd_image_base[label="${nixpkgs}\n ... profiles/\nbase.nix"]
+    flake_nixpkgs_sd_image_aarch64[label="${rk3588.nixpkgs}\n ... sd-image-aarch64.nix"]
+
+    flake_sd_image_rock_5a -> { nixpkgs_all_hardware, nixpkgs_make_ext4_fs }
+    flake_rock_5a -> { flake_sd_image_rock_5a, flake_nixpkgs_sd_image_base }
+
+    flake_opi_5plus[label="nixos-rk3588-2/\nmodules/\nsd-image/\nrock-5a.nix"]
+    flake_opi_5plus -> flake_nixpkgs_sd_image_aarch64
+    flake_nixpkgs_sd_image_aarch64 -> sd_image_aarch64 [color="grey", label="nixos-3588\nflake's nixpkgs"]
+    flake_nixpkgs_sd_image_base -> sd_image_base [color="grey", label="nixos-3588\nflake's nixpkgs"]
+}
+#+end_src
+
+#+RESULTS:
+[[file:img/sd-image.png]]
+
+*** U-Boot
+
+I accidentally set ~rootfstype=ext4~ instead of ~btrfs~.
 
 #+begin_src shell
 # interrpt uboot over the serial console, then check bootargs
@@ -1047,4 +1142,3 @@ printenv bootargs bootcmd
 setenv bootargs ${bootargs} rootfstype=btrfs
 boot
 #+end_src
-

@@ -4,10 +4,12 @@
   uboot = pkgs.ubootOrangePi5Plus;
 in
 {
-
   # pass into devenv.nix instead?
+  # 
+  # imports = [ "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix" ];
   imports = [ "${modulesPath}/installer/sd-card/sd-image.nix" ];
   boot = {
+    kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
       "root=UUID=${rootPartitionUUID}"
       "rootfstype=btrfs"
@@ -17,6 +19,10 @@ in
     loader = {
       grub.enable = lib.mkForce false;
       generic-extlinux-compatible.enable = lib.mkForce true;
+    };
+
+    supportedFilesystems = {
+      zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
     };
   };
 

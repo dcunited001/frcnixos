@@ -15,5 +15,11 @@
       path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
     }
   ];
+
+  services.openssh.enable = true;
+  users.users.root.openssh.authorizedKeys.keyFiles = [
+    ./nix/machines/deploy.ed25519.pub
+    ./nix/machines/install.ed25519.pub
+  ];
 }
 # Networking:2 ends here
