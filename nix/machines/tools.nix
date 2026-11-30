@@ -44,7 +44,7 @@
     socat
 
     pass
-    # age
+    age
     # age-plugin-yubikey
     # age-plugin-tpm
     # agenix-cli

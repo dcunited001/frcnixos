@@ -370,13 +370,13 @@ in
     };
     initrd.includeDefaultModules = false;
     initrd.availableKernelModules = [
-      "mmc_block"
-      "nvme"
       # "ahci_dwc"
       # "phy_rockchip_naneng_combphy"
     ];
     initrd.kernelModules = [
       "dm_mod"
+      "mmc_block"
+      "nvme"
     ];
     kernelModules = [
       # "brcmfmac"
@@ -423,8 +423,18 @@ in
     '';
   };
 
-  fileSystems."/".fsType = lib.mkForce "btrfs";
-  fileSystems."/".device = lib.mkForce rootPartitionUUID;
+  # -----------------------
+  # disko is incompatible with this... sdImage may also be completely
+  # unnecessary (since i'm not using that u-boot, which i knew...)
+  
+  # fileSystems."/".fsType = lib.mkForce "btrfs";
+  # fileSystems."/".device = lib.mkForce "/dev/disk/by-partuuid/12345678-0ae0-484d-9d54-1234567890ab";
+
+  # -----------------------
+  # rootPartitionUUID doesn't quite do the same thing in sd-image.nix as it does
+  # in nixos-rk3588. IDK whether it would cause a labeling issue here though.
+
+  # fileSystems."/".device = lib.mkForce rootPartitionUUID;
 }
 #+end_src
 
