@@ -7,7 +7,7 @@
 
     mtdutils
     i2c-tools
-    
+
     # no gui yet
     # emacs
     # neovim

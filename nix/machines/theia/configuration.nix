@@ -23,7 +23,6 @@
   networking.hostName = "theia";
   time.timeZone = "America/New_York";
   i18n.defaultLocale = "en_US.UTF-8";
-  hardware.enableRedistributableFirmware = true;
 
   services.speechd.enable = false; # too many deps
 
@@ -43,5 +42,7 @@
       "cgroup_enable=memory"
       "swapaccount=1"
   ]
+
+  system.stateVersion = "26.11";
 }
 # Vendor vs Upstream:1 ends here

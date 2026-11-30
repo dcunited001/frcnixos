@@ -296,7 +296,6 @@ Needs to install as root in order for =kexec= to work
   networking.hostName = "theia";
   time.timeZone = "America/New_York";
   i18n.defaultLocale = "en_US.UTF-8";
-  hardware.enableRedistributableFirmware = true;
 
   services.speechd.enable = false; # too many deps
 
@@ -316,6 +315,8 @@ Needs to install as root in order for =kexec= to work
       "cgroup_enable=memory"
       "swapaccount=1"
   ]
+
+  system.stateVersion = "26.11";
 }
 #+end_src
 
@@ -340,7 +341,9 @@ nixpkgs [[https://github.com/NixOS/nixpkgs/blob/658515812992f5867f211dc132b3ad15
 in
 {
   # pass into devenv.nix instead?
-  imports = [ "${modulesPath}/installer/sd-card/sd-image.nix" ];
+  #
+  # imports = [ "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix" ];
+  imports = [ "${modulesPath}/installer/sd-card/sd-image-aarch64.nix" ];
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
@@ -354,42 +357,54 @@ in
       generic-extlinux-compatible.enable = lib.mkForce true;
     };
 
-    supportedFilesystems = {
-      zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
-    };
+    # supportedFilesystems = {
+    #   zfs = lib.mkForce false;
+    # };
+    initrd.availableKernelModules = [
+      "mmc_block"
+      "nvme"
+      "ahci_dwc"
+      "phy_rockchip_naneng_combphy"
+    ];
   };
 
-  hardware.enableRedistributableFirmware = true;
-  hardware.deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
-  boot.initrd.availableKernelModules = [
-    "ahci_dwc"
-    "phy_rockchip_naneng_combphy"
-  ];
+  hardware = {
+    enableRedistributableFirmware = true;
+    deviceTree.enable = true;
+    deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
+  };
 
-  #   sd-card.img
-  #   │
-  #   ├── 32MB gap: contains u-boot code at correct offsets (where board expects it)
-  #   ├── 1MB RPi-specific "firmware" partition (unused; mounts to /boot/firmware)
-  #   └── /
-  #       ├── /boot/extlinux: how u-boot finds the kernel to boot
-  #       └── /boot/nixos: all installed kernels, referenced by extlinux
+  # kernelModules = [
+  #   "brcmfmac"
+  #   "brcmutil"
+  #   "bluetooth"
+  #   "hci_uart"
+  #   "btbcm"
+  #   "btusb"
+  # ];
 
+  # For a better understanding of how this needs to be set up...
+  # See https://github.com/phaitonican/orangepi5b-flake/blob/902083cbdb16eb04077ac450748811fd68b81999/hosts/orangepi5b/common.nix#L214
   sdImage = {
     inherit rootPartitionUUID;
-    compressImage = true;
+    compressImage = false;
 
-    populateFirmwareCommands = "";
-    firmwareSize = 1; # MiB
-    firmwarePartitionName = "DUMMY_UNUSED";
+    # /dev/disk/by-label/${firmwarePartitionName}
+    firmwarePartitionName = "BOOT"; # need to ensure this matches (unless boot from SPI...)
     firmwarePartitionOffset = 32; # needed to fit idbloader.img & u-boot.itb
 
+    # I'm booting from the u-boot on SPI flash anyways
+    populateFirmwareCommands = "";
     populateRootCommands = ''
-      ${config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${config.system.build.toplevel} -d ./files/boot
+      mkdir -p ./files/boot
+      ${config.boot.loader.generic-extlinux-compatible.populateCmd} \
+        -c ${config.system.build.toplevel} -d ./files/boot
     '';
 
+    # The upstream-built `u-boot-rockchip.bin` combines the idbloader and the
+    # U-Boot FIT; it is written at sector 64 (32 KiB / 0x40).
     postBuildCommands = ''
-      dd if=${uboot}/idbloader.img of=$img seek=64 conv=fsync,notrunc
-      dd if=${uboot}/u-boot.itb of=$img seek=16384 conv=fsync,notrunc
+      dd if=${u-boot} of=$img bs=512 seek=64 conv=notrunc,fsync status=none
     '';
   };
 
@@ -398,7 +413,44 @@ in
 }
 #+end_src
 
+Required for boot from eMMC or NVMe:
+
++ =mmc_block= and =nvme= in initrd
++ =dm_mod=
+
+#+begin_src nix
+{... }: {
+  hardware = {
+    
+    firmware = [ "?" ]; # need intel ax210
+    wirelessRegulatoryDatabase = true;
+    bluetooth.enable = true;
+
+    # will this blowup? or help?
+    enableAllHardware = lib.mkForce false;
+  };
+  
+  powerManagement.cpuFreqGovernor = "schedutil";
+  
+  networking.networkmanager.wifi.powersave = false; #?
+}
+#+end_src
+
 **** Vendor
+
+#+begin_verse
+sd-card.img
+│
+├── 32MB gap: contains u-boot code at correct offsets (where board expects it)
+├── 1MB RPi-specific "firmware" partition (unused; mounts to /boot/firmware)
+└── /
+    ├── /boot/extlinux: how u-boot finds the kernel to boot
+    └── /boot/nixos: all installed kernels, referenced by extlinux
+#+end_verse
+
+
+This modifies what gets set in
+=inputs.nixos-rk3588.nixosModules.boards.orangepi5plus.core=
 
 #+begin_src nix :tangle nix/machines/theia/boot-vendor.nix :mkdirp yes
 {
@@ -423,9 +475,10 @@ in
     ];
     consoleLogLevel = 7;
 
-    supportedFilesystems = {
-      zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
-    };
+    # I didn't disable this in the original build
+    # supportedFilesystems = {
+    #   zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
+    # };
   };
 
   hardware.enableRedistributableFirmware = true;
@@ -674,6 +727,9 @@ in
 {
   users.users.dc = {
     uid = userid;
+    # TODO: generate password: mkpasswd -m scrypt
+    # password = builtins.warn "Please change the password in configuration.nix!" "TODO";
+
     # group = "dc";
     group = "users"; # uid == 100
     extraGroups = [

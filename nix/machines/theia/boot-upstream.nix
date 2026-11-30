@@ -5,9 +5,9 @@
 in
 {
   # pass into devenv.nix instead?
-  # 
+  #
   # imports = [ "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix" ];
-  imports = [ "${modulesPath}/installer/sd-card/sd-image.nix" ];
+  imports = [ "${modulesPath}/installer/sd-card/sd-image-aarch64.nix" ];
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
@@ -21,42 +21,54 @@ in
       generic-extlinux-compatible.enable = lib.mkForce true;
     };
 
-    supportedFilesystems = {
-      zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
-    };
+    # supportedFilesystems = {
+    #   zfs = lib.mkForce false;
+    # };
+    initrd.availableKernelModules = [
+      "mmc_block"
+      "nvme"
+      "ahci_dwc"
+      "phy_rockchip_naneng_combphy"
+    ];
   };
 
-  hardware.enableRedistributableFirmware = true;
-  hardware.deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
-  boot.initrd.availableKernelModules = [
-    "ahci_dwc"
-    "phy_rockchip_naneng_combphy"
-  ];
+  hardware = {
+    enableRedistributableFirmware = true;
+    deviceTree.enable = true;
+    deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
+  };
 
-  #   sd-card.img
-  #   │
-  #   ├── 32MB gap: contains u-boot code at correct offsets (where board expects it)
-  #   ├── 1MB RPi-specific "firmware" partition (unused; mounts to /boot/firmware)
-  #   └── / 
-  #       ├── /boot/extlinux: how u-boot finds the kernel to boot
-  #       └── /boot/nixos: all installed kernels, referenced by extlinux
+  # kernelModules = [
+  #   "brcmfmac"
+  #   "brcmutil"
+  #   "bluetooth"
+  #   "hci_uart"
+  #   "btbcm"
+  #   "btusb"
+  # ];
 
+  # For a better understanding of how this needs to be set up...
+  # See https://github.com/phaitonican/orangepi5b-flake/blob/902083cbdb16eb04077ac450748811fd68b81999/hosts/orangepi5b/common.nix#L214
   sdImage = {
     inherit rootPartitionUUID;
-    compressImage = true;
+    compressImage = false;
 
-    populateFirmwareCommands = "";
-    firmwareSize = 1; # MiB
-    firmwarePartitionName = "DUMMY_UNUSED";
+    # /dev/disk/by-label/${firmwarePartitionName}
+    firmwarePartitionName = "BOOT"; # need to ensure this matches (unless boot from SPI...)
     firmwarePartitionOffset = 32; # needed to fit idbloader.img & u-boot.itb
 
+    # I'm booting from the u-boot on SPI flash anyways
+    populateFirmwareCommands = "";
     populateRootCommands = ''
-      ${config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${config.system.build.toplevel} -d ./files/boot
+      mkdir -p ./files/boot
+      ${config.boot.loader.generic-extlinux-compatible.populateCmd} \
+        -c ${config.system.build.toplevel} -d ./files/boot
     '';
 
+    # The upstream-built `u-boot-rockchip.bin` combines the idbloader and the
+    # U-Boot FIT; it is written at sector 64 (32 KiB / 0x40).
     postBuildCommands = ''
-      dd if=${uboot}/idbloader.img of=$img seek=64 conv=fsync,notrunc
-      dd if=${uboot}/u-boot.itb of=$img seek=16384 conv=fsync,notrunc
+      dd if=${u-boot} of=$img bs=512 seek=64 conv=notrunc,fsync status=none
     '';
   };
 
