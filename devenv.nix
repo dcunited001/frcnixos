@@ -58,6 +58,8 @@
   # git-hooks.settings.rust.cargoManifestPath = "./Cargo.toml";
 
   machines = {
+
+    # no idea if this still works: 6+ hours to build kernel (on install)
     theia-vendor = let
       targetSystem = "aarch64-linux";
       pkgsKernel = import inputs.nixpkgs { system = targetSystem; };
@@ -100,7 +102,7 @@
         "IdentitiesOnly=yes"
       ];
       install.copyHostKeys = true;
-      # hardware.facter = ".machines/theia/facter.armbian-7.3.6.json";
+      hardware.facter = ".machines/theia/facter.armbian-7.3.6.json";
       nixos = {
         imports = [
           ./nix/machines/theia/boot-upstream.nix

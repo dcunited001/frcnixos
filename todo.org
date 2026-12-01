@@ -2,31 +2,46 @@
 
 * Inbox
 
-** Secretspec :secretspec:
-*** TODO setup profiles/sops (or something)
+** TODO cleanup
++ [ ] move notes. remove org-babel...
++ [ ] maybe delete project, start over
+
+** TODO devenv/secretspec features
++ [ ] push reproducible profiles to machine
++ [ ] think about configuration mgmt
+
+** TODO small embedded/iot project to build/deploy
++ [ ] pinctrl reset
+  
+** TODO networktables apps
++ [ ] think about secondary logging (DuckDB or ETL)
++ [ ] additional sensors in the field
++ [ ] =cage= for displaying info?
+
+** TODO photonvision
+
+does it even run? (it assumes a lot of hardware utilization)
+
++ how to crossvalidate vision error (esp. between practice runs)
++ should be decoupled from robot code/branch/rev
+
+** TODO coder/vscode/gui ?
++ [ ] or just do this on another desktop?
+
+** Reorganize
+*** Secretspec :secretspec:
+**** TODO setup profiles/sops (or something)
 + [X] just use =file://= for now
-*** TODO setup just tasks for deploy and for key distribution
-*** TODO setup persistent host keys
+**** TODO setup just tasks for deploy and for key distribution
+**** TODO setup persistent host keys
 
-** SSH
-*** TODO explicit CLI for hosts (dicey when using yubikey)
+*** SSH
+**** TODO explicit CLI for hosts (dicey when using yubikey)
 
-** ARM
-*** TODO build ARM install image
-*** TODO build ARM deploy image
+*** ARM
+**** TODO build ARM install image
+**** TODO build ARM deploy image
 
-** Hardware
-*** Mali OpenCL
-
-# [ "-o" "UserKnownHostsFile=/absolute/path" ];
-# nixos = inputs.nixos-rk3588.nixosConfigurations.orangepi5-cross.extendModules {
-#   modules = [
-#     inputs.nixos-rk3588.nixosModules.mali-g610-opencl
-#     ({ lib, ... }: {
-#       hardware.mali-g610-opencl.enable = true;
-#       nixpkgs.config.allowUnfreePredicate = pkg:
-#       lib.getName pkg == "mali-g610-opencl";
-#     })
-#   ];
-# };
-# nixos = import ./nix/machines/theia/configuration.nix;
+*** Hardware
+**** Mali OpenCL
+ 

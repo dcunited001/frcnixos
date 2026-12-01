@@ -1,5 +1,6 @@
 #+title: Readme
 
+
 * Just
 
 #+begin_src just :tangle Justfile
@@ -375,10 +376,16 @@ in
     ];
   };
 
+  environment.systemPackages = [
+    pkgs.rkmon # GPU/NPU/VPU/RGA/thermal monitor for RK3588
+  ];
+
   hardware = {
     enableRedistributableFirmware = true;
     deviceTree.enable = true;
     deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
+
+    # smaller image, but needs facter.json
     enableAllHardware = lib.mkForce false;
   };
 
@@ -397,9 +404,6 @@ Required for boot from eMMC or NVMe:
     firmware = [ "?" ]; # need intel ax210
     wirelessRegulatoryDatabase = true;
     bluetooth.enable = true;
-
-    # will this blowup? or help?
-    enableAllHardware = lib.mkForce false;
   };
 
   networking.networkmanager.wifi.powersave = false; #?
@@ -960,19 +964,40 @@ Serial
     tmux
     minicom
     screen
+    socat
+    
     gnumake
     gdb
 
     ripgrep
     fd
 
-    parted
-    cryptsetup
-    btrfs-progs
-    btrfs-list
-
     p7zip
     unzip
+    zip
+
+    # disk utils
+    w3m-nographics
+    testdisk
+    ms-sys
+    efibootmgr
+    efivar
+    parted
+    gptfdisk
+    ddrescue
+    ccrypt
+    cryptsetup
+    fuse3
+    sshfs-fuse
+    btrfs-progs
+    btrfs-list
+    
+    sdparm
+    hdparm
+    smartmontools
+    pciutils
+    usbutils
+    nvme-cli
     # diskonaut-ng
 
     tree
@@ -983,8 +1008,6 @@ Serial
     yq
     jc
     sqlite
-
-    socat
 
     pass
     age
