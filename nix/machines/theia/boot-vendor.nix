@@ -21,7 +21,6 @@ in
     ];
     consoleLogLevel = 7;
 
-    # I didn't disable this in the original build
     # supportedFilesystems = {
     #   zfs = lib.mkForce false; # nixos-rk3588 disables ZFS (kernel versioning constraints)
     # };
