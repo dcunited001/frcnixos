@@ -18,7 +18,7 @@
     minicom
     screen
     socat
-    
+
     gnumake
     gdb
 
@@ -44,7 +44,7 @@
     sshfs-fuse
     btrfs-progs
     btrfs-list
-    
+
     sdparm
     hdparm
     smartmontools
