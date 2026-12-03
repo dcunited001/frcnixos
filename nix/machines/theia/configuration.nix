@@ -31,12 +31,12 @@
   boot.kernelParams = [
       "rootwait"
       "rootdelay=10"
-    
+
       "earlycon" # enable console/UART early
       "consoleblank=0" # disable console blanking(screen saver)
       "console=ttyS2,1500000"
       "console=tty1" # HDMI
-    
+
       "cgroup_enable=cpuset"
       "cgroup_memory=1"
       "cgroup_enable=memory"

@@ -17,19 +17,40 @@
     tmux
     minicom
     screen
+    socat
+    
     gnumake
     gdb
 
     ripgrep
     fd
 
-    parted
-    cryptsetup
-    btrfs-progs
-    btrfs-list
-
     p7zip
     unzip
+    zip
+
+    # disk utils
+    w3m-nographics
+    testdisk
+    ms-sys
+    efibootmgr
+    efivar
+    parted
+    gptfdisk
+    ddrescue
+    ccrypt
+    cryptsetup
+    fuse3
+    sshfs-fuse
+    btrfs-progs
+    btrfs-list
+    
+    sdparm
+    hdparm
+    smartmontools
+    pciutils
+    usbutils
+    nvme-cli
     # diskonaut-ng
 
     tree
@@ -40,8 +61,6 @@
     yq
     jc
     sqlite
-
-    socat
 
     pass
     age

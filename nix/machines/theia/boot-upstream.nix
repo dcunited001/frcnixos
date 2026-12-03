@@ -38,14 +38,16 @@ in
     ];
   };
 
-  # environment.systemPackages = [
-  #   rkmon # GPU/NPU/VPU/RGA/thermal monitor for RK3588
-  # ];
+  environment.systemPackages = [
+    pkgs.rkmon # GPU/NPU/VPU/RGA/thermal monitor for RK3588
+  ];
 
   hardware = {
     enableRedistributableFirmware = true;
     deviceTree.enable = true;
     deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
+
+    # smaller image, but needs facter.json
     enableAllHardware = lib.mkForce false;
   };
 
