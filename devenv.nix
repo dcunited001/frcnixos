@@ -9,34 +9,26 @@
 {
   # https://github.com/meillaya/kernscope/blob/1c69ae251e3c22c3189d8a2e04cc5b15ea8624c6/devenv.nix
 
-  # https://devenv.sh/packages
   packages = [
     pkgs.git
     pkgs.just
     pkgs.pkg-config
     pkgs.libxml2
     pkgs.jq
-    # pkgs.yq-go
     pkgs.yq
+
     # pkgs.tomlq
     pkgs.nmap
 
     pkgs.minicom
-    pkgs.secretspec
+    # pkgs.secretspec
+    pkgs.screen
   ];
-  # languages.python.enable = true;
-  #   languages.python = {
-  # }
 
   # https://devenv.sh/processes/
   # processes.dev.exec = "${lib.getExe pkgs.watchexec} -n -- ls -la";
 
-  scripts.hello.exec = ''
-    echo hello from $GREET
-  '';
-
   enterShell = ''
-    hello
     git --version
   '';
 
@@ -56,8 +48,15 @@
   };
   # git-hooks.settings.rust.cargoManifestPath = "./Cargo.toml";
 
+  # secretspec.enable and other options only work from YAML afaik
+  # prefer explicit CLI --secretspec-profile and --secretspec-provider
+  profiles = {
+    machines.module = {
+      env.SECRETSPEC_PROFILE = "machines";
+      env.SECRETSPEC_PROVIDER = "machines";
+    };
+  };
   machines = {
-
     # no idea if this still works: 6+ hours to build kernel (on install)
     theia-vendor =
       let

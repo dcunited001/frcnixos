@@ -27,5 +27,4 @@ inputs:
     inputs:
       nixpkgs:
         follows: nixpkgs
-secretspec:
-  enable: true
+strict_ports: true
