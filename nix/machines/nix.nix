@@ -1,5 +1,5 @@
 # [[file:../../README.org::*Nix][Nix:1]]
-{ pkgs, lib, ...  }:
+{ pkgs, lib, ... }:
 {
   # nix-store --gc --print-roots
   nix.gc = {

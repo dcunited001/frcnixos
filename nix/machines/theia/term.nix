@@ -1,5 +1,5 @@
 # [[file:../../../README.org::*Terminal][Terminal:1]]
-{ pkgs,...  }:
+{ pkgs, ... }:
 {
   users.defaultUserShell = pkgs.zsh;
 

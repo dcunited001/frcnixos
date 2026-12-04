@@ -1,6 +1,22 @@
-# [[file:README.org::*Just][Just:1]]
-# generates SSH keys
+# [[file:README.org::*Devenv Tasks][Devenv Tasks:1]]
+dthooks:
+    devenv tasks run devenv:git-hooks:run
+# Devenv Tasks:1 ends here
 
+# [[file:README.org::*Secretspec][Secretspec:1]]
+# running check will generate schema
+ss-check-schema:
+    secretspec schema
+
+# not sure how to get all of these at once for project/profile/provider
+ss-host-age-identities:
+    schemaspec schema --profile=machines | yq -y '.properties | keys' | grep 'AGE_'
+
+# secretspec schema --profile=machines | yq -y '.properties | keys | map(select(match("AGE"))) | join(" ")'
+# Secretspec:1 ends here
+
+# [[file:README.org::*Machines][Machines:1]]
+# generates SSH keys
 ssproject := `tomlq '.project.name' secretspec.toml`
 ssdevmach := 'devmach'
 ssdevmachfiles := ".secrets/" + ssproject + "/" + ssdevmach
@@ -14,7 +30,9 @@ ss-mach-pubgen:
 
 devenv-install-theia:
     devenv machines install --secretspec-profile="{{ ssdevmach }}"
+# Machines:1 ends here
 
+# [[file:README.org::*UART][UART:1]]
 # sn="10.11.22.0/24"; just -n nmapscan "$sn" | wl-copy
 nmapsubnet := "10.20.30.0/24"
 nmapdt:=`date +%Y%m%d-%H%M%S`
@@ -26,7 +44,7 @@ uartdt:=`date +%Y%m%d-%H%M%S`
 uarttype:='uart'
 
 baud := '1500000'
-ttydev := 'USB1'
+ttydev := 'USB0'
 uart-mini type=uarttype:
     minicom -b "{{ baud }}" -D "/dev/tty{{ ttydev }}"
 uart-mini-log type=uarttype dt=uartdt:
@@ -35,4 +53,4 @@ uart-screen type=uarttype:
     screen "/dev/tty{{ ttydev }}" "{{ baud }}"
 uart-screen-log type=uarttype dt=uartdt:
     screen -L -Logfile "log/uart/{{ type }}.{{ dt }}.log" "/dev/tty{{ ttydev }}" "{{ baud }}"
-# Just:1 ends here
+# UART:1 ends here

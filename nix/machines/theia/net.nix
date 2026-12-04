@@ -1,5 +1,5 @@
 # [[file:../../../README.org::*Networking][Networking:1]]
-{ pkgs, config, ...}:
+{ pkgs, config, ... }:
 {
   networking.networkmanager.enable = true;
   networking.networkmanager = {

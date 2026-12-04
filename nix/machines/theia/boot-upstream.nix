@@ -1,5 +1,12 @@
 # [[file:../../../README.org::*Upstream][Upstream:1]]
-{ lib, config, pkgs, inputs, ... }: let
+{
+  lib,
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
+let
   rootPartitionUUID = "12345678-0ae0-484d-9d54-1234567890ab";
 in
 {
