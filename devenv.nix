@@ -19,6 +19,7 @@
     # pkgs.yq-go
     pkgs.yq
     # pkgs.tomlq
+    pkgs.nmap
 
     pkgs.minicom
     pkgs.secretspec

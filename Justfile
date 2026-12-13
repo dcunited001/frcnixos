@@ -15,6 +15,12 @@ ss-mach-pubgen:
 devenv-install-theia:
     devenv machines install --secretspec-profile="{{ ssdevmach }}"
 
+# sn="10.11.22.0/24"; just -n nmapscan "$sn" | wl-copy
+nmapsubnet := "10.20.30.0/24"
+nmapdt:=`date +%Y%m%d-%H%M%S`
+nmapscan subnet=nmapsubnet dt=nmapdt:
+    nmap -sn -PR "{{ subnet }}" -oX "log/nmap/{{ dt }}.xml"
+
 # reboot with `reset`
 uartdt:=`date +%Y%m%d-%H%M%S`
 uarttype:='uart'
