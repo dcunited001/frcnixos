@@ -32,7 +32,6 @@ TODO
 # }
 #+end_example
 
-
 * Tooling
 
 ** Just
@@ -75,23 +74,34 @@ Generate basic install/deploy secrets
 #+begin_src just :tangle Justfile
 # generates SSH keys
 ssproject := `tomlq '.project.name' secretspec.toml`
-ssdevmach := 'devmach'
-ssdevmachfiles := ".secrets/" + ssproject + "/" + ssdevmach
+ssmachines := 'machines'
+ssmachinesfiles := ".secrets/" + ssproject + "/" + ssmachines
 
 # ..... just logged swapping the host keys lol ... and i guess passwords =/
 ss-mach-check:
-    secretspec check --profile "{{ ssdevmach }}"
+    secretspec check --profile "{{ ssmachines }}"
 ss-mach-pubgen:
-    ssh-keygen -y -f "{{ ssdevmachfiles }}/MACH_INSTALL_KEY" >  "{{ ssdevmachfiles }}/MACH_INSTALL_KEY.pub"
-    ssh-keygen -y -f "{{ ssdevmachfiles }}/MACH_DEPLOY_KEY" >  "{{ ssdevmachfiles }}/MACH_DEPLOY_KEY.pub"
+    ssh-keygen -y -f "{{ ssmachinesfiles }}/MACH_INSTALL_KEY" >  "{{ ssmachinesfiles }}/MACH_INSTALL_KEY.pub"
+    ssh-keygen -y -f "{{ ssmachinesfiles }}/MACH_DEPLOY_KEY" >  "{{ ssmachinesfiles }}/MACH_DEPLOY_KEY.pub"
 
 devenv-install-theia:
-    devenv machines install --secretspec-profile="{{ ssdevmach }}"
+    devenv machines install --secretspec-profile="{{ ssmachines }}"
 #+end_src
 
 **** UART
 
 #+begin_src just :tangle Justfile
+# sn="10.11.22.0/24"; just -n nmapscan "$sn" | wl-copy
+nmapsubnet := "10.20.30.0/24"
+nmapdt:=`date +%Y%m%d-%H%M%S`
+nmapscan subnet=nmapsubnet dt=nmapdt:
+    nmap -sn -PR "{{ subnet }}" -oX "log/nmap/{{ dt }}.xml"
+
+# ifx=wlp1s0; just -n arpscan "$ifx" | wl-copy
+arpifx := "wlp1s0"
+arpscan ifx=arpifx:
+    arp-scan -I "{{ ifx }}" --localnet
+
 # reboot with `reset`
 uartdt:=`date +%Y%m%d-%H%M%S`
 uarttype:='uart'
