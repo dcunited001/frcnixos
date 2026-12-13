@@ -39,6 +39,11 @@ nmapdt:=`date +%Y%m%d-%H%M%S`
 nmapscan subnet=nmapsubnet dt=nmapdt:
     nmap -sn -PR "{{ subnet }}" -oX "log/nmap/{{ dt }}.xml"
 
+# ifx=wlp1s0; just -n arpscan "$ifx" | wl-copy
+arpifx := "wlp1s0"
+arpscan ifx=arpifx:
+    arp-scan -I "{{ ifx }}" --localnet
+
 # reboot with `reset`
 uartdt:=`date +%Y%m%d-%H%M%S`
 uarttype:='uart'
