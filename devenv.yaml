@@ -1,5 +1,9 @@
 # yaml-language-server: $schema=https://devenv.sh/devenv.schema.json
 inputs:
+  # nixpkgs:
+  #   url: github:cachix/devenv-nixpkgs/rolling
+  # nixpkgs-unstable:
+  #   url: github:NixOS/nixpkgs/nixpkgs-unstable
   disko:
     url: github:nix-community/disko
     inputs:
@@ -28,3 +32,5 @@ inputs:
       nixpkgs:
         follows: nixpkgs
 strict_ports: true
+# secretspec:
+#   enable: true
