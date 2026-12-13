@@ -18,18 +18,18 @@ ss-host-age-identities:
 # [[file:README.org::*Machines][Machines:1]]
 # generates SSH keys
 ssproject := `tomlq '.project.name' secretspec.toml`
-ssdevmach := 'devmach'
-ssdevmachfiles := ".secrets/" + ssproject + "/" + ssdevmach
+ssmachines := 'machines'
+ssmachinesfiles := ".secrets/" + ssproject + "/" + ssmachines
 
 # ..... just logged swapping the host keys lol ... and i guess passwords =/
 ss-mach-check:
-    secretspec check --profile "{{ ssdevmach }}"
+    secretspec check --profile "{{ ssmachines }}"
 ss-mach-pubgen:
-    ssh-keygen -y -f "{{ ssdevmachfiles }}/MACH_INSTALL_KEY" >  "{{ ssdevmachfiles }}/MACH_INSTALL_KEY.pub"
-    ssh-keygen -y -f "{{ ssdevmachfiles }}/MACH_DEPLOY_KEY" >  "{{ ssdevmachfiles }}/MACH_DEPLOY_KEY.pub"
+    ssh-keygen -y -f "{{ ssmachinesfiles }}/MACH_INSTALL_KEY" >  "{{ ssmachinesfiles }}/MACH_INSTALL_KEY.pub"
+    ssh-keygen -y -f "{{ ssmachinesfiles }}/MACH_DEPLOY_KEY" >  "{{ ssmachinesfiles }}/MACH_DEPLOY_KEY.pub"
 
 devenv-install-theia:
-    devenv machines install --secretspec-profile="{{ ssdevmach }}"
+    devenv machines install --secretspec-profile="{{ ssmachines }}"
 # Machines:1 ends here
 
 # [[file:README.org::*UART][UART:1]]
