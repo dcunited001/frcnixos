@@ -106,9 +106,9 @@ factergennix := '/root/.nix-profile/bin/nix' # for now (ain't nobody got time fo
 factergencmd := 'run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
 factergentype := 'orig'
 devenv-install-facter-gen host=installhost:
-    ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergennix }} {{ factergencmd }}'
+    ssh -F ".ssh/config" "{{ host }}" -- /bin/sh -c '{{ factergennix }} {{ factergencmd }}'
 devenv-install-facter-nixtest host=installhost:
-    ssh -F ".ssh/config" "{{ host }}" -- sh -c 'env PATH=/root/.nix-profile/bin:$PATH nix --option experimental-features "nix-command flakes" version'
+    ssh -F ".ssh/config" "{{ host }}" -- /bin/sh -c 'env PATH=/root/.nix-profile/bin:$PATH nix --option experimental-features "nix-command flakes" version'
 devenv-install-facter-fetch host=installhost type=factergentype:
     scp -F ".ssh/config" "{{ host }}:/root/facter.json" ".machines/{{ host }}/{{ type }}.facter.json"
 #+end_src
@@ -192,18 +192,18 @@ ss-net-pubgen:
 freshtomatodt := `date +%Y%m%d-%H%M%S`
 freshtomatohost := "charon"
 freshtomato-dump-test host=freshtomatohost dt=freshtomatodt:
-    secretspec run --profile network -- sh -c 'echo "$CHARON_SSH_KEY"'
+    secretspec run --profile network -- /bin/sh -c 'echo "$CHARON_SSH_KEY"'
 
 # this will 100% dump secrets btw
 freshtomato-dump-nvram host=freshtomatohost dt=freshtomatodt:
-    secretspec run --profile network -- sh -c \
+    secretspec run --profile network -- /bin/sh -c \
       'ssh -F .ssh/config -i "$CHARON_SSH_KEY" charon nvram show' \
       > "log/freshtomato/{{ host }}.{{ dt }}.nvram"
       
 # encrypt to the default encryption key
 freshtomatogpgid := `gpg -K --with-keygrip --with-colons | grep ':e:' | awk -F: '/^ssb:u:/ {print $5}'`
 freshtomato-dump-nvram-enc host=freshtomatohost dt=freshtomatodt:
-    secretspec run --profile network -- sh -c \
+    secretspec run --profile network -- /bin/sh \
       'ssh -F .ssh/config -i "$CHARON_SSH_KEY" charon nvram show' \
       | gpg -aer "{{ freshtomatogpgid }}" "log/freshtomato/{{ host }}.{{ dt }}.nvram"
 #+end_src
