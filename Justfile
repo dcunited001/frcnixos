@@ -40,6 +40,8 @@ factergencmd := 'run --option experimental-features "nix-command flakes" nixpkgs
 factergentype := 'orig'
 devenv-install-facter-gen host=installhost:
     ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergennix }} {{ factergencmd }}'
+devenv-install-facter-nixtest host=installhost:
+    ssh -F ".ssh/config" "{{ host }}" -- sh -c 'env PATH=/root/.nix-profile/bin:$PATH nix --option experimental-features "nix-command flakes" version'
 devenv-install-facter-fetch host=installhost type=factergentype:
     scp -F ".ssh/config" "{{ host }}:/root/facter.json" ".machines/{{ host }}/{{ type }}.facter.json"
 # Nixos Facter:1 ends here
