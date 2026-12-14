@@ -33,16 +33,17 @@ in
       "mmc_block"
       "nvme"
     ];
+    # kernelModules = [ ]; # has broadcom
 
     environment.systemPackages = [ ];
 
     hardware = {
       enableRedistributableFirmware = true;
       deviceTree.enable = true;
-      deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
+      # deviceTree.name = "rockchip/rk3588-orangepi-5-plus.dtb";
 
-      # smaller image, but needs facter.json
-      enableAllHardware = lib.mkForce false;
+      # # smaller image, but needs facter.json
+      # enableAllHardware = lib.mkForce false;
     };
 
     # better for ARM applications, generally (details...)
