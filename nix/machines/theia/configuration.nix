@@ -7,16 +7,16 @@
 }:
 {
   imports = [
+    ../net.nix
     ../nix.nix
     ../serial.nix
     ../ssh.nix
+    ../term.nix
     ../tools.nix
-    ../services/tools.nix
+    ../services/locate.nix
 
     ./disko.nix
-    ./net.nix
     ./ssh.nix
-    ./term.nix
     ../users/dc.nix
     # ./users.nix
   ];
@@ -26,6 +26,8 @@
   i18n.defaultLocale = "en_US.UTF-8";
 
   services.speechd.enable = false; # too many deps
+  services.gvfs.enable = true;
+  services.udisks2.enable = true;
 
   # # common kernel params
   boot.kernelParams = [

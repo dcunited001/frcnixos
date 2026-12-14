@@ -1,4 +1,3 @@
-# [[file:../../../README.org::*Networking][Networking:1]]
 { pkgs, config, ... }:
 {
   networking.networkmanager.enable = true;
@@ -17,4 +16,3 @@
   programs.mtr.enable = true;
   programs.tcpdump.enable = true;
 }
-# Networking:1 ends here

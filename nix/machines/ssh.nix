@@ -1,4 +1,3 @@
-# [[file:../../README.org::*SSH][SSH:1]]
 { pkgs, ... }:
 {
   # https://ryanseipp.com/post/nixos-secure-ssh/
@@ -37,6 +36,8 @@
       ];
     };
 
+    # TODO: ssh ensure mlkem768x25519-sha256 works from both sides (here & elsewhere)
+
     # SSH defaults for HostKeyAlgorithms, but prefer:
     #
     # - (ed25519 > rsa > ecdsa)
@@ -68,4 +69,3 @@
     '';
   };
 }
-# SSH:1 ends here

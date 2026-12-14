@@ -56,6 +56,29 @@
     };
   };
   machines = {
+
+    eos =
+      let
+        targetSystem = "aarch64-linux";
+      in
+      {
+        system = targetSystem;
+        target.host = "root@eosinstall";
+        target.sshOpts = [
+          "-F"
+          ".ssh/config"
+          "-o"
+          "IdentitiesOnly=yes"
+        ];
+        install.copyHostKeys = true;
+        nixos = {
+          imports = [
+            ./nix/machines/eos/boot.nix
+            ./nix/machines/eos/configuration.nix
+          ];
+        };
+      };
+
     # no idea if this still works: 6+ hours to build kernel (on install)
     theia-vendor =
       let
