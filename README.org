@@ -102,10 +102,13 @@ Then run something like
 #+begin_src just :tangle Justfile
 # test with `just -n devenv-install-factor-gen $(hostname)` # lol
 installhost := "theia"
-factergencmd := 'nix run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
+factergennix := '/root/.nix-profile/bin/nix' # for now (ain't nobody got time for dat)
+factergencmd := 'run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
 factergentype := 'orig'
 devenv-install-facter-gen host=installhost:
-    ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergencmd }}'
+    ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergennix }} {{ factergencmd }}'
+devenv-install-facter-nixtest host=installhost:
+    ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergennix }} {{ factergencmd }}'
 devenv-install-facter-fetch host=installhost type=factergentype:
     scp -F ".ssh/config" "{{ host }}:/root/facter.json" ".machines/{{ host }}/{{ type }}.facter.json"
 #+end_src
@@ -128,6 +131,25 @@ uart-screen type=uarttype:
 uart-screen-log type=uarttype dt=uartdt:
     screen -L -Logfile "log/uart/{{ type }}.{{ dt }}.log" "/dev/tty{{ ttydev }}" "{{ baud }}"
 #+end_src
+
+***** Raw Serial
+
+To run commands over the raw serial device:
+
+#+begin_src shell
+socat -d -d /dev/ttyUSB0,raw,echo=0 pty,raw,echo=0,link=/tmp/serialpty
+#+end_src
+
+From another shell
+
+#+begin_src shell
+echo 'root' >> /tmp/serialpty
+echo 'muhrootpassword:(' >> /tmp/serialpty
+echo 'echo foob >> muhfoob' >> /tmp/serialpty
+#+end_src
+
+Now kill =socat= and open screen, login, check the file. This is likely incorrect,
+but the raspberry pi doesn't have =nix= in path for non-interactive shells.
 
 *** Network
 

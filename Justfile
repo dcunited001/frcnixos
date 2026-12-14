@@ -35,10 +35,11 @@ devenv-install-theia:
 # [[file:README.org::*Nixos Facter][Nixos Facter:1]]
 # test with `just -n devenv-install-factor-gen $(hostname)` # lol
 installhost := "theia"
-factergencmd := 'nix run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
+factergennix := '/root/.nix-profile/bin/nix' # for now (ain't nobody got time for dat)
+factergencmd := 'run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
 factergentype := 'orig'
 devenv-install-facter-gen host=installhost:
-    ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergencmd }}'
+    ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergennix }} {{ factergencmd }}'
 devenv-install-facter-fetch host=installhost type=factergentype:
     scp -F ".ssh/config" "{{ host }}:/root/facter.json" ".machines/{{ host }}/{{ type }}.facter.json"
 # Nixos Facter:1 ends here
