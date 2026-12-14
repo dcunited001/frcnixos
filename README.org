@@ -106,19 +106,22 @@ factergennix := '/root/.nix-profile/bin/nix' # for now (ain't nobody got time fo
 factergencmd := 'run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
 factergentype := 'orig'
 devenv-install-facter-genfhs host=installhost:
-    ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} run --option experimental-features '"nix-command flakes"' 'nixpkgs#nixos-facter' -- -o /root/facter.json
+    ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} \
+      run --option experimental-features '"nix-command flakes"' 'nixpkgs#nixos-facter' -- -o /root/facter.json
 devenv-install-facter-nixfhs host=installhost:
-    ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} --option experimental-features '"nix-command flakes"' version
+    ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} \
+      --option experimental-features '"nix-command flakes"' version
 devenv-install-facter-fetch host=installhost type=factergentype:
-    scp -F ".ssh/config" "{{ host }}:/root/facter.json" ".machines/{{ host }}/{{ type }}.facter.json"
+    scp -F ".ssh/config" "{{ host }}:/root/facter.json" \
+      ".machines/{{ host }}/{{ type }}.facter.json"
 #+end_src
 
 **** UART
 
 #+begin_src just :tangle Justfile
 # reboot with `reset`
-uartdt:=`date +%Y%m%d-%H%M%S`
-uarttype:='uart'
+uartdt := `date +%Y%m%d-%H%M%S`
+uarttype := 'uart'
 
 baud := '1500000'
 ttydev := 'USB0'
@@ -167,7 +170,7 @@ TODO: =avahi-{browse,resolve}= scripts
 #+begin_src just :tangle Justfile
 # sn="10.11.22.0/24"; just -n nmapscan "$sn" | wl-copy
 nmapsubnet := "10.20.30.0/24"
-nmapdt:=`date +%Y%m%d-%H%M%S`
+nmapdt := `date +%Y%m%d-%H%M%S`
 nmapscan subnet=nmapsubnet dt=nmapdt:
     nmap -sn -PR "{{ subnet }}" -oX "log/nmap/{{ dt }}.xml"
 

@@ -39,17 +39,20 @@ factergennix := '/root/.nix-profile/bin/nix' # for now (ain't nobody got time fo
 factergencmd := 'run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
 factergentype := 'orig'
 devenv-install-facter-genfhs host=installhost:
-    ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} run --option experimental-features '"nix-command flakes"' 'nixpkgs#nixos-facter' -- -o /root/facter.json
+    ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} \
+      run --option experimental-features '"nix-command flakes"' 'nixpkgs#nixos-facter' -- -o /root/facter.json
 devenv-install-facter-nixfhs host=installhost:
-    ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} --option experimental-features '"nix-command flakes"' version
+    ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} \
+      --option experimental-features '"nix-command flakes"' version
 devenv-install-facter-fetch host=installhost type=factergentype:
-    scp -F ".ssh/config" "{{ host }}:/root/facter.json" ".machines/{{ host }}/{{ type }}.facter.json"
+    scp -F ".ssh/config" "{{ host }}:/root/facter.json" \
+      ".machines/{{ host }}/{{ type }}.facter.json"
 # Nixos Facter:1 ends here
 
 # [[file:README.org::*UART][UART:1]]
 # reboot with `reset`
-uartdt:=`date +%Y%m%d-%H%M%S`
-uarttype:='uart'
+uartdt := `date +%Y%m%d-%H%M%S`
+uarttype := 'uart'
 
 baud := '1500000'
 ttydev := 'USB0'
@@ -66,7 +69,7 @@ uart-screen-log type=uarttype dt=uartdt:
 # [[file:README.org::*Host Discovery][Host Discovery:1]]
 # sn="10.11.22.0/24"; just -n nmapscan "$sn" | wl-copy
 nmapsubnet := "10.20.30.0/24"
-nmapdt:=`date +%Y%m%d-%H%M%S`
+nmapdt := `date +%Y%m%d-%H%M%S`
 nmapscan subnet=nmapsubnet dt=nmapdt:
     nmap -sn -PR "{{ subnet }}" -oX "log/nmap/{{ dt }}.xml"
 
@@ -94,7 +97,7 @@ freshtomato-dump-nvram host=freshtomatohost dt=freshtomatodt:
     secretspec run --profile network -- /bin/sh -c \
       'ssh -F .ssh/config -i "$CHARON_SSH_KEY" charon nvram show' \
       > "log/freshtomato/{{ host }}.{{ dt }}.nvram"
-      
+
 # encrypt to the default encryption key
 freshtomatogpgid := `gpg -K --with-keygrip --with-colons | grep ':e:' | awk -F: '/^ssb:u:/ {print $5}'`
 freshtomato-dump-nvram-enc host=freshtomatohost dt=freshtomatodt:
