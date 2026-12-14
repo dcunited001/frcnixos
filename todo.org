@@ -3,7 +3,7 @@
 * Inbox
 
 ** TODO cleanup
-+ [ ] move notes. remove org-babel...
++ [X] move notes. remove org-babel...
 + [ ] maybe delete project, start over
 
 ** TODO devenv/secretspec features
@@ -35,12 +35,53 @@ does it even run? (it assumes a lot of hardware utilization)
 **** TODO setup just tasks for deploy and for key distribution
 **** TODO setup persistent host keys
 
+*** Disko :disko:
+**** TODO fix UUIDs in =boot= and =disko=
+
+This would be massive PITA. Need to rely on booting from partition label.
+Probably want to install to =/dev/disks/by-id/mmc-01ab-fdsa=, getting disko to
+create a partlabel based on the host. There still be issues with that later.
+
++ [X] fix for =eos=
++ [ ] fix for =theia=
+
 *** SSH
 **** TODO explicit CLI for hosts (dicey when using yubikey)
-
 *** ARM
-**** TODO build ARM install image
-**** TODO build ARM deploy image
+**** DONE build ARM install image 
+CLOSED: [2026-12-14 Mon 02:21]
+:LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-14 Mon 02:21]
+:END:
+**** DONE build ARM deploy image
+CLOSED: [2026-12-14 Mon 02:21]
+:LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-14 Mon 02:21]
+:END:
+**** TODO run-through cross-compile and remote builds
+
+Local builds =x86_64 -> ARM=
+
+| workstation | ws linux | build  | host    | notes                               |
+|-------------+----------+--------+---------+-------------------------------------|
+| x86_64      | FHS      | x86_64 | aarch64 | idk how to configure ~binfmt~ on arch |
+| x86_64      | Nixos    | x86_64 | aarch64 | slow. need ~binfmt~ or vm builder     |
+| x86_64      | Nixos    | x86_64 | arm v7  |                                     |
+
+Remote builds
+
+| workstation | ws linux | build   | host    |
+|-------------+----------+---------+---------|
+| x86_64      | FHS      | aarch64 | aarch64 |
+| x86_64      | Nixos    | aarch64 | aarch64  |
+| x86_64      | Nixos    | arm v7  | arm v7  |
+
+These are obviously no problem
+
+| workstation | ws linux | build  | host   |
+|-------------+----------+--------+--------|
+| x86_64      | Nixos    | x86_64 | x86_64 |
+| x86_64      | FHS      | x86_64 | x86_64 |
 
 *** Hardware
 **** Mali OpenCL
