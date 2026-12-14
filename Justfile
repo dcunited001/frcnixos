@@ -33,17 +33,6 @@ devenv-install-theia:
 # Machines:1 ends here
 
 # [[file:README.org::*UART][UART:1]]
-# sn="10.11.22.0/24"; just -n nmapscan "$sn" | wl-copy
-nmapsubnet := "10.20.30.0/24"
-nmapdt:=`date +%Y%m%d-%H%M%S`
-nmapscan subnet=nmapsubnet dt=nmapdt:
-    nmap -sn -PR "{{ subnet }}" -oX "log/nmap/{{ dt }}.xml"
-
-# ifx=wlp1s0; just -n arpscan "$ifx" | wl-copy
-arpifx := "wlp1s0"
-arpscan ifx=arpifx:
-    arp-scan -I "{{ ifx }}" --localnet
-
 # reboot with `reset`
 uartdt:=`date +%Y%m%d-%H%M%S`
 uarttype:='uart'
@@ -59,3 +48,43 @@ uart-screen type=uarttype:
 uart-screen-log type=uarttype dt=uartdt:
     screen -L -Logfile "log/uart/{{ type }}.{{ dt }}.log" "/dev/tty{{ ttydev }}" "{{ baud }}"
 # UART:1 ends here
+
+# [[file:README.org::*Host Discovery][Host Discovery:1]]
+# sn="10.11.22.0/24"; just -n nmapscan "$sn" | wl-copy
+nmapsubnet := "10.20.30.0/24"
+nmapdt:=`date +%Y%m%d-%H%M%S`
+nmapscan subnet=nmapsubnet dt=nmapdt:
+    nmap -sn -PR "{{ subnet }}" -oX "log/nmap/{{ dt }}.xml"
+
+# ifx=wlp1s0; just -n arpscan "$ifx" | wl-copy
+arpifx := "wlp1s0"
+arpscan ifx=arpifx:
+    arp-scan -I "{{ ifx }}" --localnet
+# Host Discovery:1 ends here
+
+# [[file:README.org::*Fresh Tomato][Fresh Tomato:1]]
+ssnetwork := 'network'
+ssnetworkfiles := ".secrets/" + ssproject + "/" + ssnetwork
+ss-net-check:
+    secretspec check --profile "{{ ssnetwork }}"
+ss-net-pubgen:
+    ssh-keygen -y -f "{{ ssnetworkfiles }}/CHARON_SSH_KEY" >  "{{ ssnetworkfiles }}/CHARON_SSH_KEY.pub"
+
+freshtomatodt := `date +%Y%m%d-%H%M%S`
+freshtomatohost := "charon"
+freshtomato-dump-test host=freshtomatohost dt=freshtomatodt:
+    secretspec run --profile network -- sh -c 'echo "$CHARON_SSH_KEY"'
+
+# this will 100% dump secrets btw
+freshtomato-dump-nvram host=freshtomatohost dt=freshtomatodt:
+    secretspec run --profile network -- sh -c \
+      'ssh -F .ssh/config -i "$CHARON_SSH_KEY" charon nvram show' \
+      > "log/freshtomato/{{ host }}.{{ dt }}.nvram"
+      
+# encrypt to the default encryption key
+freshtomatogpgid := `gpg -K --with-keygrip --with-colons | grep ':e:' | awk -F: '/^ssb:u:/ {print $5}'`
+freshtomato-dump-nvram-enc host=freshtomatohost dt=freshtomatodt:
+    secretspec run --profile network -- sh -c \
+      'ssh -F .ssh/config -i "$CHARON_SSH_KEY" charon nvram show' \
+      | gpg -aer "{{ freshtomatogpgid }}" "log/freshtomato/{{ host }}.{{ dt }}.nvram"
+# Fresh Tomato:1 ends here
