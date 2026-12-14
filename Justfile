@@ -32,6 +32,17 @@ devenv-install-theia:
     devenv machines install --secretspec-profile="{{ ssmachines }}"
 # Machines:1 ends here
 
+# [[file:README.org::*Nixos Facter][Nixos Facter:1]]
+# test with `just -n devenv-install-factor-gen $(hostname)` # lol
+installhost := "theia"
+factergencmd := 'nix run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
+factergentype := 'orig'
+devenv-install-facter-gen host=installhost:
+    ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergencmd }}'
+devenv-install-facter-fetch host=installhost type=factergentype:
+    scp -F ".ssh/config" "{{ host }}:/root/facter.json" ".machines/{{ host }}/{{ type }}.facter.json"
+# Nixos Facter:1 ends here
+
 # [[file:README.org::*UART][UART:1]]
 # reboot with `reset`
 uartdt:=`date +%Y%m%d-%H%M%S`

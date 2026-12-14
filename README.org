@@ -88,6 +88,28 @@ devenv-install-theia:
     devenv machines install --secretspec-profile="{{ ssmachines }}"
 #+end_src
 
+**** Nixos Facter
+
+Manually install nix if not present:
+
+#+begin_example shell
+sh <(curl -L https://nixos.org/nix/install) --daemon
+. /etc/profile.d/nix.sh # or get a new shell
+#+end_example
+
+Then run something like
+
+#+begin_src just :tangle Justfile
+# test with `just -n devenv-install-factor-gen $(hostname)` # lol
+installhost := "theia"
+factergencmd := 'nix run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
+factergentype := 'orig'
+devenv-install-facter-gen host=installhost:
+    ssh -F ".ssh/config" "{{ host }}" -- sh -c '{{ factergencmd }}'
+devenv-install-facter-fetch host=installhost type=factergentype:
+    scp -F ".ssh/config" "{{ host }}:/root/facter.json" ".machines/{{ host }}/{{ type }}.facter.json"
+#+end_src
+
 **** UART
 
 #+begin_src just :tangle Justfile
