@@ -44,8 +44,10 @@ devenv-install-facter-genfhs host=installhost:
 devenv-install-facter-nixfhs host=installhost:
     ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} \
       --option experimental-features '"nix-command flakes"' version
+
+# use -O for legacy transfers to circumvent debian hyprland-crypt's lack of sftp-server
 devenv-install-facter-fetch host=installhost type=factergentype:
-    scp -F ".ssh/config" "{{ host }}:/root/facter.json" \
+    scp -O -F ".ssh/config" "{{ host }}:/root/facter.json" \
       ".machines/{{ host }}/{{ type }}.facter.json"
 # Nixos Facter:1 ends here
 

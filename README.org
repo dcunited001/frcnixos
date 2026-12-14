@@ -111,8 +111,10 @@ devenv-install-facter-genfhs host=installhost:
 devenv-install-facter-nixfhs host=installhost:
     ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} \
       --option experimental-features '"nix-command flakes"' version
+
+# use -O for legacy transfers to circumvent debian hyprland-crypt's lack of sftp-server
 devenv-install-facter-fetch host=installhost type=factergentype:
-    scp -F ".ssh/config" "{{ host }}:/root/facter.json" \
+    scp -O -F ".ssh/config" "{{ host }}:/root/facter.json" \
       ".machines/{{ host }}/{{ type }}.facter.json"
 #+end_src
 
@@ -202,7 +204,7 @@ freshtomato-dump-nvram host=freshtomatohost dt=freshtomatodt:
     secretspec run --profile network -- /bin/sh -c \
       'ssh -F .ssh/config -i "$CHARON_SSH_KEY" charon nvram show' \
       > "log/freshtomato/{{ host }}.{{ dt }}.nvram"
-      
+
 # encrypt to the default encryption key
 freshtomatogpgid := `gpg -K --with-keygrip --with-colons | grep ':e:' | awk -F: '/^ssb:u:/ {print $5}'`
 freshtomato-dump-nvram-enc host=freshtomatohost dt=freshtomatodt:
