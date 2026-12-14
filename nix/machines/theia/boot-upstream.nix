@@ -1,4 +1,3 @@
-# [[file:../../../README.org::*Upstream][Upstream:1]]
 {
   lib,
   config,
@@ -58,6 +57,6 @@ in
     enableAllHardware = lib.mkForce false;
   };
 
+  # better for ARM applications, generally (details...)
   powerManagement.cpuFreqGovernor = "schedutil";
 }
-# Upstream:1 ends here

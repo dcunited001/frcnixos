@@ -40,6 +40,7 @@ in
           content = {
             type = "btrfs";
             extraArgs = [ "-f" ]; # Override existing partition
+            label = labelhost + "-root";
             subvolumes = {
               "/@" = {
                 mountpoint = "/";
