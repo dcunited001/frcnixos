@@ -29,7 +29,7 @@
   services.gvfs.enable = true;
   services.udisks2.enable = true;
 
-  # # common kernel params
+  # common kernel params
   boot.kernelParams = [
     "rootwait"
     "rootdelay=10"

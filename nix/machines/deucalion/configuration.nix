@@ -27,4 +27,5 @@
   services.gvfs.enable = true;
   services.udisks2.enable = true;
 
+  system.stateVersion = "26.11";
 }

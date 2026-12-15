@@ -44,4 +44,6 @@
     "cgroup_enable=memory"
     "swapaccount=1"
   ];
+
+  system.stateVersion = "26.11";
 }

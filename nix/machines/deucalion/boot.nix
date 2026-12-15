@@ -6,16 +6,28 @@
   ...
 }:
 let
-  fooPartitionUUID = "12345678-0ae0-484d-9d54-1234567890ab";
+  hostLabel = "eos";
+  rootPartLabel = hostLabel + "-root";
 in
 {
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
+    kernelParams = [
+      ("root=PARTLABEL=" + rootPartLabel)
+      "rootfstype=btrfs"
+    ];
+
     consoleLogLevel = 7;
 
     loader = {
       grub.enable = lib.mkForce false;
     };
+
+    initrd.kernelModules = [
+      "dm_mod"
+      "mmc_block"
+      "nvme"
+    ];
 
     kernelModules = [
       # temporarily for shitty wifi usb

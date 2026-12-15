@@ -5,11 +5,13 @@
   ...
 }:
 let
-  rootPartitionUUID = "12345678-0ae0-484d-9d54-1234567890ab";
+  hostLabel = "deucalion";
+  rootDiskById = "/dev/disk/by-id/nvme-SSDPEKKF256G8_NVMe_INTEL_256GB_BTHH82800Z83256B";
+  dataDiskById = "/dev/disk/by-id/ata-Samsung_SSD_870_QVO_1TB_S6R8NJ0T409134R";
 in
 {
   disko.devices.disk.main = {
-    device = "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b4128b292";
+    device = rootDiskById;
     type = "disk";
     content = {
       type = "gpt";
@@ -26,10 +28,10 @@ in
         };
         root = {
           size = "192G";
-          uuid = rootPartitionUUID;
           content = {
             type = "btrfs";
             extraArgs = [ "-f" ]; # Override existing partition
+            label = hostLabel + "-root";
             subvolumes = {
               "/@" = {
                 mountpoint = "/";
@@ -100,16 +102,17 @@ in
     };
   };
 
-  disko.devices.disk.emmc = {
-    device = "/dev/disk/by-id/mmc-A3V014_0xb10b87f2";
+  disko.devices.disk.sata = {
+    device = dataDiskById;
     type = "disk";
     content = {
       type = "gpt";
       partitions = {
         data = {
-          size = "128G";
+          size = "512G";
           content = {
             type = "filesystem";
+            label = hostLabel + "-data";
             format = "ext4";
             mountpoint = "/data";
           };

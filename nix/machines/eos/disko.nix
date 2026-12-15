@@ -5,12 +5,12 @@
   ...
 }:
 let
-  labelhost = "eos";
-  installdisk = "/dev/disk/by-id/mmc-ED2S5_0xb2ce68f0";
+  hostLabel = "eos";
+  rootDiskById = "/dev/disk/by-id/mmc-ED2S5_0xb2ce68f0";
 in
 {
   disko.devices.disk.main = {
-    device = installdisk;
+    device = rootDiskById;
     type = "disk";
     content = {
       type = "gpt";
@@ -40,7 +40,7 @@ in
           content = {
             type = "btrfs";
             extraArgs = [ "-f" ]; # Override existing partition
-            label = labelhost + "-root";
+            label = hostLabel + "-root";
             subvolumes = {
               "/@" = {
                 mountpoint = "/";

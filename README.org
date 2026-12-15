@@ -239,6 +239,8 @@ Host theiainstall
   User root
   IdentityFile .secrets/frcnixos-test/machines/MACH_INSTALL_KEY
   # IdentityFile nix/machines/install.ed25519.pub
+
+# and etc for eos, deucalion
 #+end_src
 
 For network

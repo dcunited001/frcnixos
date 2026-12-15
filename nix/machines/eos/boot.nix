@@ -5,15 +5,15 @@
   ...
 }:
 let
-  labelhost = "eos";
-  bootpart = labelhost + "-root";
+  hostLabel = "eos";
+  rootPartLabel = hostLabel + "-root";
 in
 {
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
-      ("root=PARTLABEL=" + bootpart)
+      ("root=PARTLABEL=" + rootPartLabel)
       "rootfstype=btrfs"
     ];
     consoleLogLevel = 7;
