@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://devenv.sh/devenv.schema.json
+inputs:
+
+  # recommended to use with simply `nix develop github:hnaderi/espidf-nix`
+  espidf-nix:
+    url: github:hnaderi/espidf-nix
+    inputs:
+      nixpkgs:
+        follows: nixpkgs

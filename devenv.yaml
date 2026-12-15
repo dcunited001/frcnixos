@@ -31,6 +31,8 @@ inputs:
     inputs:
       nixpkgs:
         follows: nixpkgs
+imports:
+- ./esp
 strict_ports: true
 # secretspec:
 #   enable: true
