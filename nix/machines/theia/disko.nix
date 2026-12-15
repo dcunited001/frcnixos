@@ -1,4 +1,3 @@
-# [[file:../../../README.org::*Disko][Disko:1]]
 {
   pkgs,
   lib,
@@ -119,4 +118,3 @@ in
     };
   };
 }
-# Disko:1 ends here

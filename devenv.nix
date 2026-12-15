@@ -79,6 +79,22 @@
         };
       };
 
+    deucalion =
+      let
+        targetSystem = "x86_64-linux";
+      in
+      {
+        system = targetSystem;
+        target.host = "root@deucalioninstall";
+        install.copyHostKeys = true;
+        nixos = {
+          imports = [
+            ./nix/machines/deucalion/boot.nix
+            ./nix/machines/deucalion/configuration.nix
+          ];
+        };
+      };
+
     theia-upstream =
       let
         targetSystem = "aarch64-linux";
