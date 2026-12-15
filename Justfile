@@ -30,6 +30,10 @@ ss-mach-pubgen:
 
 devenv-install-theia:
     devenv machines install --secretspec-profile="{{ ssmachines }}"
+
+# kexec will fail against some debian images
+devenv-install-debian-kexec host=installhost:
+    ssh -F ".ssh/config" "{{ host }}" /bin/sh -c 'apt update && apt install kexec-tools'
 # Machines:1 ends here
 
 # [[file:README.org::*Nixos Facter][Nixos Facter:1]]
