@@ -28,10 +28,10 @@ in
         };
         root = {
           size = "192G";
+          label = hostLabel + "-root";
           content = {
             type = "btrfs";
             extraArgs = [ "-f" ]; # Override existing partition
-            label = hostLabel + "-root";
             subvolumes = {
               "/@" = {
                 mountpoint = "/";
@@ -110,9 +110,9 @@ in
       partitions = {
         data = {
           size = "512G";
+          label = hostLabel + "-data";
           content = {
             type = "filesystem";
-            label = hostLabel + "-data";
             format = "ext4";
             mountpoint = "/data";
           };

@@ -37,10 +37,10 @@ in
 
         root = {
           size = "100%";
+          label = hostLabel + "-root";
           content = {
             type = "btrfs";
             extraArgs = [ "-f" ]; # Override existing partition
-            label = hostLabel + "-root";
             subvolumes = {
               "/@" = {
                 mountpoint = "/";

@@ -5,6 +5,7 @@
   ...
 }:
 let
+  hostLabel = "theia";
   rootPartitionUUID = "12345678-0ae0-484d-9d54-1234567890ab";
   rootDiskById = "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b4128b292";
   dataDiskById = "/dev/disk/by-id/mmc-A3V014_0xb10b87f2";
@@ -29,6 +30,7 @@ in
         root = {
           size = "192G";
           uuid = rootPartitionUUID;
+          label = hostLabel + "-root";
           content = {
             type = "btrfs";
             extraArgs = [ "-f" ]; # Override existing partition
@@ -110,6 +112,7 @@ in
       partitions = {
         data = {
           size = "128G";
+          label = hostLabel + "-data";
           content = {
             type = "filesystem";
             format = "ext4";
