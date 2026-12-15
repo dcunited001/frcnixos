@@ -1,4 +1,3 @@
-# [[file:../../../README.org::*Users][Users:1]]
 { pkgs, ... }: {
 
   users.groups = {
@@ -9,4 +8,3 @@
   };
 
 }
-# Users:1 ends here

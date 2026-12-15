@@ -1,4 +1,3 @@
-# [[file:../../../README.org::*dc][dc:1]]
 { pkgs, lib, ... }:
 let
   subuidOffset = 1000000;
@@ -49,4 +48,3 @@ in
     ];
   };
 }
-# dc:1 ends here

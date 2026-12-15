@@ -1,4 +1,3 @@
-# [[file:../../../README.org::*Networking][Networking:2]]
 { pkgs, ... }: {
   services.openssh.hostKeys = [
     {
@@ -22,4 +21,3 @@
     ../install.ed25519.pub
   ];
 }
-# Networking:2 ends here

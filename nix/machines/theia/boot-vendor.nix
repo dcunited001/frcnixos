@@ -1,4 +1,3 @@
-# [[file:../../../README.org::*Vendor][Vendor:1]]
 {
   lib,
   config,
@@ -30,4 +29,3 @@ in
 
   # TODO: how to specify u-boot here
 }
-# Vendor:1 ends here

@@ -1,4 +1,3 @@
-# [[file:../../README.org::*Basic Tools][Basic Tools:1]]
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
@@ -80,4 +79,3 @@
     pcsc-tools
   ];
 }
-# Basic Tools:1 ends here

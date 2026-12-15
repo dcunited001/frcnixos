@@ -1,4 +1,3 @@
-# [[file:../../README.org::*Nix][Nix:1]]
 { pkgs, lib, ... }:
 {
   # nix-store --gc --print-roots
@@ -43,4 +42,3 @@
     ];
   };
 }
-# Nix:1 ends here
