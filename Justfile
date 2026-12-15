@@ -42,15 +42,21 @@ installhost := "theia"
 factergennix := '/root/.nix-profile/bin/nix' # for now (ain't nobody got time for dat)
 factergencmd := 'run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
 factergentype := 'orig'
+devenv-install-facter-gen host=installhost:
+    ssh -F ".ssh/config" "{{ host }}" -- nix run \
+    --option experimental-features '"nix-command flakes"' \
+    'nixpkgs#nixos-facter' -- -o /root/facter.json
 devenv-install-facter-genfhs host=installhost:
     ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} \
-      run --option experimental-features '"nix-command flakes"' 'nixpkgs#nixos-facter' -- -o /root/facter.json
+      run --option experimental-features '"nix-command flakes"' \
+      'nixpkgs#nixos-facter' -- -o /root/facter.json
 devenv-install-facter-nixfhs host=installhost:
     ssh -F ".ssh/config" "{{ host }}" -- {{ factergennix }} \
       --option experimental-features '"nix-command flakes"' version
 
 # use -O for legacy transfers to circumvent debian hyprland-crypt's lack of sftp-server
 devenv-install-facter-fetch host=installhost type=factergentype:
+    mkdir -p ".machines/{{ host }}"
     scp -O -F ".ssh/config" "{{ host }}:/root/facter.json" \
       ".machines/{{ host }}/{{ type }}.facter.json"
 # Nixos Facter:1 ends here
