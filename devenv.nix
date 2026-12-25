@@ -1,4 +1,3 @@
-# [[file:README.org::*Config][Config:1]]
 {
   pkgs,
   lib,
@@ -56,14 +55,13 @@
     };
   };
   machines = {
-
     eos =
       let
         targetSystem = "aarch64-linux";
       in
       {
         system = targetSystem;
-        target.host = "root@eosinstall";
+        target.host = "eosinstall";
         target.sshOpts = [
           "-F"
           ".ssh/config"
@@ -85,7 +83,7 @@
       in
       {
         system = targetSystem;
-        target.host = "root@deucalioninstall";
+        target.host = "deucaliondeploy";
         install.copyHostKeys = true;
         nixos = {
           imports = [
@@ -95,14 +93,12 @@
         };
       };
 
-    theia-upstream =
+    theia =
       let
         targetSystem = "aarch64-linux";
       in
       {
         system = targetSystem;
-
-        # target.host = "root@theiainstall";
         target.host = "root@theiadeploy";
         target.sshOpts = [
           "-F"
@@ -111,7 +107,6 @@
           "IdentitiesOnly=yes"
         ];
         install.copyHostKeys = true;
-        hardware.facter = ".machines/theia/facter.armbian-7.3.6.json";
         nixos = {
           imports = [
             ./nix/machines/theia/boot-upstream.nix
@@ -121,4 +116,3 @@
       };
   };
 }
-# Config:1 ends here

@@ -6,7 +6,7 @@
   ...
 }:
 let
-  hostLabel = "eos";
+  hostLabel = "deucalion";
   rootPartLabel = hostLabel + "-root";
 in
 {

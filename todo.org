@@ -12,7 +12,7 @@
 
 ** TODO small embedded/iot project to build/deploy
 + [ ] pinctrl reset
-  
+
 ** TODO networktables apps
 + [ ] think about secondary logging (DuckDB or ETL)
 + [ ] additional sensors in the field
@@ -36,6 +36,12 @@ does it even run? (it assumes a lot of hardware utilization)
 **** TODO setup persistent host keys
 
 *** Disko :disko:
+**** TODO Remove swapfile from BTRFS
+:LOGBOOK:
+- State "TODO"       from              [2026-12-23 Wed 09:10]
+:END:
++ [ ] too many limitations/caveats ([[https://btrfs.readthedocs.io/en/latest/Swapfile.html][BTRFS Swapfile]])
+
 **** TODO fix UUIDs in =boot= and =disko=
 
 This would be massive PITA. Need to rely on booting from partition label.
@@ -44,11 +50,10 @@ create a partlabel based on the host. There still be issues with that later.
 
 + [X] fix for =eos=
 + [ ] fix for =theia=
-
 *** SSH
 **** TODO explicit CLI for hosts (dicey when using yubikey)
 *** ARM
-**** DONE build ARM install image 
+**** DONE build ARM install image
 CLOSED: [2026-12-14 Mon 02:21]
 :LOGBOOK:
 - State "DONE"       from "TODO"       [2026-12-14 Mon 02:21]
@@ -73,7 +78,7 @@ Remote builds
 | workstation | ws linux | build   | host    |
 |-------------+----------+---------+---------|
 | x86_64      | FHS      | aarch64 | aarch64 |
-| x86_64      | Nixos    | aarch64 | aarch64  |
+| x86_64      | Nixos    | aarch64 | aarch64 |
 | x86_64      | Nixos    | arm v7  | arm v7  |
 
 These are obviously no problem
@@ -85,4 +90,3 @@ These are obviously no problem
 
 *** Hardware
 **** Mali OpenCL
- 

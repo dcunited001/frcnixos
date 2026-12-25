@@ -9,7 +9,6 @@ let
   rootPartLabel = hostLabel + "-root";
 in
 {
-
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [

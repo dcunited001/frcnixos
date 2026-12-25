@@ -42,6 +42,8 @@ installhost := "theia"
 factergennix := '/root/.nix-profile/bin/nix' # for now (ain't nobody got time for dat)
 factergencmd := 'run --option experimental-features "nix-command flakes" nixpkgs#nixos-facter -- -o /root/facter.json'
 factergentype := 'orig'
+devenv-install-facter host=installhost:
+    devenv machines install --phases facter "{{ host }}"
 devenv-install-facter-gen host=installhost:
     ssh -F ".ssh/config" "{{ host }}" -- nix run \
     --option experimental-features '"nix-command flakes"' \

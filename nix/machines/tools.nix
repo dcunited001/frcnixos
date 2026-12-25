@@ -2,9 +2,10 @@
 {
   environment.systemPackages = with pkgs; [
     fastfetch
-    lm_sensors
 
-    mtdutils
+    # hardware
+    nixos-facter
+    lm_sensors
     i2c-tools
 
     # no gui yet
@@ -50,6 +51,7 @@
     pciutils
     usbutils
     nvme-cli
+    mtdutils
     # diskonaut-ng
 
     tree
