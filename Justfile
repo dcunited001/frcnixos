@@ -63,6 +63,17 @@ devenv-install-facter-fetch host=installhost type=factergentype:
       ".machines/{{ host }}/{{ type }}.facter.json"
 # Nixos Facter:1 ends here
 
+# [[file:README.org::*Disko][Disko:2]]
+diskohost := "theia"
+
+devenv-install-disko-luks-sendkey host=diskohost:
+    #!/usr/bin/env bash
+    secretspec run --profile="{{ host }}" -- bash -euo pipefail -c '
+      secretname="{{ uppercase(host) }}"
+      echo scp -p "${secretname}_LUKS_PASSPHRASE" "root@{{ host }}:/tmp/luks.key"
+    '
+# Disko:2 ends here
+
 # [[file:README.org::*UART][UART:1]]
 # reboot with `reset`
 uartdt := `date +%Y%m%d-%H%M%S`

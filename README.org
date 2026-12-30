@@ -132,29 +132,16 @@ devenv-install-facter-fetch host=installhost type=factergentype:
 
 **** Disko
 
+Maybe just backup =systemd-cryptenroll --recovery-key=
+
 #+begin_src just :tangle Justfile
 diskohost := "theia"
 
-# this still doesn't quite work, since the link exists during setup...
-devenv-install-disko-lukstmp host=diskohost:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    secretspec run -- bash -euo pipefail -c '
-      keylink="./tmp/{{host}}/luks.key"
-      mkdir -p "$(dirname "$keylink")"
-      trap "rm -f \"$keylink\"" EXIT
-      ln -sf "$MY_SECRETSPEC_KEY_PATH" "$keylink"
-      devenv machines install --phases disko "{{host}}"
-    '
-
 devenv-install-disko-luks-sendkey host=diskohost:
     #!/usr/bin/env bash
-    secretspec run -- scp "$HOST" "{{host}}deploy:/tmp/luks.key"
-      keylink="./tmp/{{host}}/luks.key"
-      mkdir -p "$(dirname "$keylink")"
-      trap "rm -f \"$keylink\"" EXIT
-      ln -sf "$MY_SECRETSPEC_KEY_PATH" "$keylink"
-      devenv machines install --phases disko "{{host}}"
+    secretspec run --profile="{{ host }}" -- bash -euo pipefail -c '
+      secretname="{{ uppercase(host) }}"
+      echo scp -p "${secretname}_LUKS_PASSPHRASE" "root@{{ host }}:/tmp/luks.key"
     '
 #+end_src
 
