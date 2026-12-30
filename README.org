@@ -130,6 +130,18 @@ devenv-install-facter-fetch host=installhost type=factergentype:
       ".machines/{{ host }}/{{ type }}.facter.json"
 #+end_src
 
+***** Dell BIOS
+
++ cctk bootorder --bootlisttype=uefi :: display boot order
++ cctk -o "$biosini_out" :: extract bios. diffable =.ini=. may req. password.
++ cctk -i "$biosini_in" --valsetuppwd="$biospass" :: write bios
+  - will complain about conflicting bios config settings. non-fatal
+  - accepts settings that can be changed.
+
+#+begin_src just :tangle Justfile
+
+#+end_src
+
 **** Disko
 
 Maybe just backup =systemd-cryptenroll --recovery-key=

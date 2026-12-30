@@ -22,6 +22,8 @@
     pkgs.minicom
     # pkgs.secretspec
     pkgs.screen
+    pkgs.dell-command-configure
+
   ];
 
   # https://devenv.sh/processes/
