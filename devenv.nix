@@ -77,6 +77,30 @@
         };
       };
 
+    asteria =
+      let
+        targetSystem = "x86_64-linux";
+      in
+      {
+        system = targetSystem;
+        target.host = "asteriadeploy";
+        install.copyHostKeys = true;
+
+        # send with disko instead
+        # install.encryptionKeys."/tmp/luks.key" = ".tmp/asteria/luks.key";
+        install.secretspec = {
+          extraPackages = pkgs: [ pkgs.sops ];
+          execution = "target";
+          profile = "machines";
+        };
+        nixos = {
+          imports = [
+            ./nix/machines/asteria/boot.nix
+            ./nix/machines/asteria/configuration.nix
+          ];
+        };
+      };
+
     deucalion =
       let
         targetSystem = "x86_64-linux";
