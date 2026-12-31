@@ -95,6 +95,13 @@
           execution = "target";
           profile = "machines";
         };
+        install.secrets = {
+          "/var/lib/sops-nix/key.txt" = {
+            secret = "HOST_AGE_KEY";
+            owner = "0:0";
+            mode = "0600";
+          };
+        };
         nixos = {
           imports = [
             ./nix/machines/asteria/boot.nix
